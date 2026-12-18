@@ -2,26 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
+import { MiniBot } from "@/components/bot-sprite";
 import { PageHeader } from "@/components/ui";
 import { categoriesByGroup, CATEGORIES } from "@/data/categories";
 import { categoryCounts } from "@/lib/db/store";
-
-/** Tiny bot that introduces each category box. Purely decorative. */
-function MiniBot() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 84 84" aria-hidden>
-      <line x1="42" y1="22" x2="42" y2="12" stroke="var(--brand)" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="42" cy="9" r="5" fill="var(--brand)" />
-      <rect x="7" y="37" width="8" height="15" rx="3.5" fill="var(--fg)" />
-      <rect x="69" y="37" width="8" height="15" rx="3.5" fill="var(--fg)" />
-      <rect x="14" y="21" width="56" height="46" rx="14" fill="var(--fg)" stroke="var(--brand)" strokeWidth="2" />
-      <g className="mascot-eyes">
-        <circle cx="32" cy="41" r="5" fill="var(--bg)" />
-        <circle cx="52" cy="41" r="5" fill="var(--bg)" />
-      </g>
-    </svg>
-  );
-}
 
 /** A friendly first sentence for every category box — new info, never a repeat
  *  of the name already written on the box. */
@@ -65,7 +49,7 @@ const CAT_TIPS: Record<string, string> = {
   "useful-projects": "Awesome lists →",
 };
 
-export const metadata: Metadata = { title: "GitHub Repos" };
+export const metadata: Metadata = { title: "GitHub Repos", alternates: { canonical: "/repos" } };
 export const dynamic = "force-dynamic";
 
 const GROUP_ACCENT: Record<string, string> = {
@@ -115,6 +99,7 @@ export default async function ReposDirectoryPage() {
                     <Link
                       key={c.slug}
                       href={`/repos/${c.slug}`}
+                      prefetch={false}
                       data-empty={n === 0 || undefined}
                       style={{ ["--card-accent" as string]: c.accent }}
                       className="cat-box group flex gap-3.5 p-4"

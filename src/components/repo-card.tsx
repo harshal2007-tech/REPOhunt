@@ -72,6 +72,7 @@ export function RepoCard({ repo, context, showDelta, rank }: { repo: RepoWithMet
       <div className="repo-body relative flex flex-1 flex-col p-4 sm:p-[18px]">
         <Link
           href={`/repo/${repo.owner}/${repo.name}`}
+          prefetch={false}
           className="flex items-center gap-1.5 text-[18px] font-bold leading-tight tracking-[-0.025em] text-fg after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           title={repo.fullName}
         >

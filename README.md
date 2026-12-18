@@ -110,7 +110,9 @@ distance from the centre) so it is never half cut off at a viewport edge.
 ([hero-shader.tsx](/D:/repohunt/src/components/hero-shader.tsx)) with separate
 palettes: soft indigo-to-lavender clouds on light paper, deep violet-to-rose
 glow on the dark stage. It caps pixel ratio, pauses off-screen, and stops when
-motion is paused.
+motion is paused. Three.js (~539 KB decoded) is imported **after first paint**
+in the idle slot, never in the initial JS bundle; phones and data-saver
+connections skip it and keep the CSS `.paper-stage` gradient fallback.
 
 **The GitHub mark is a spinning 3D coin** — front and back faces on
 `preserve-3d`, rotating a full turn every 12s in the hero's orbit column with a
@@ -159,9 +161,12 @@ Smooth scrolling and scroll-triggered motion come from
 [smooth-scroll.tsx](/D:/repohunt/src/components/smooth-scroll.tsx) — Lenis driven
 by GSAP's ticker, ScrollTrigger reveals (`data-reveal`, `data-reveal-group`,
 `data-parallax`), deferred until window load so GSAP never writes styles into a
-still-hydrating tree. An ASCII preloader
-([ascii-preloader.tsx](/D:/repohunt/src/components/ascii-preloader.tsx)) plays
-once on first load for under a second and never blocks content. A **kinetic
+still-hydrating tree. GSAP, ScrollTrigger and Lenis load as one lazy chunk after
+hydration; `.reveal-ready` is only added once they are ready, so content can
+never be left hidden if the chunk fails. The ASCII boot indicator
+([ascii-preloader.tsx](/D:/repohunt/src/components/ascii-preloader.tsx)) is a
+compact corner chip that plays once for under a second and never covers the
+page or blocks the first paint. A **kinetic
 route loader** ([route-bar.tsx](/D:/repohunt/src/components/route-bar.tsx))
 starts on internal link clicks (capture phase, since the App Router exposes no
 global start event) and finishes when the pathname changes, with an 8s safety
@@ -223,13 +228,39 @@ picks, and the Start-here guide.
 
 ---
 
+## Performance and SEO
+
+- **Mumbai function region** — `vercel.json` pins serverless functions to
+  `bom1`, so requests from India no longer cross the globe to `iad1`.
+- **Small initial JS** — Three.js, GSAP, ScrollTrigger and Lenis are split into
+  lazy chunks (roughly 170 KB gzip JS on first load instead of ~370 KB, ~0.5 MB
+  decoded instead of ~1.2 MB). Mobile skips the WebGL shader entirely.
+- **Server read cache** — `categoryCounts`, `getFreshness` and `beginnerPicks`
+  in `src/lib/db/store.ts` use a per-connection TTL cache invalidated on writes,
+  so the layout and dashboard stop re-running heavy aggregates on every request.
+- **Leaner HTML** — category mascots share one SVG `<symbol>` sprite (with
+  per-instance eyes so the blink animation keeps working); viewport prefetch is
+  disabled on category grids, repo cards and the footer, cutting background RSC
+  requests from ~24 to ~9 per homepage view.
+- **No blocking splash** — the old full-screen preloader overlay was the LCP
+  element and hid the interface until JS hydrated; it is now a corner chip.
+- **SEO** — `robots.txt`, `sitemap.xml` (static routes + all 37 categories),
+  canonical URLs on every route, `metadataBase`, server-rendered JSON-LD
+  (`WebSite` + `SearchAction` + `Organization`) and `/llms.txt` for AI crawlers.
+- Because the nonce-based CSP requires dynamic rendering, HTML stays
+  `no-store`; speed comes from the region, read cache, smaller payload and
+  deferred JavaScript rather than CDN HTML caching.
+
+---
+
 ## Security posture
 
 - **CSP with a per-request nonce** (`src/proxy.ts`), `strict-dynamic`, no
   `unsafe-inline` for scripts, `object-src 'none'`, `frame-ancestors 'none'`.
 - Hardening headers in `next.config.ts`: `nosniff`, `DENY` framing, referrer
   policy, permissions policy, COOP/CORP, HSTS, `X-Powered-By` disabled.
-- **No `dangerouslySetInnerHTML`** anywhere except the nonce'd theme bootstrap.
+- **No `dangerouslySetInnerHTML`** anywhere except the nonce'd theme bootstrap
+  and server-rendered JSON-LD.
 - Every outbound link is built from an allow-list (`src/lib/security/url.ts`) —
   only `https://github.com/{owner}/{name}` pages, archives and releases, or a
   repository's own `http(s)` homepage without credentials. `javascript:`,

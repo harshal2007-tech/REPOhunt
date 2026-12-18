@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight, Bookmark, Database as DatabaseIcon, GraduationCap,
@@ -5,15 +6,18 @@ import {
 } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { FreshnessBadge } from "@/components/freshness";
+import { MiniBot } from "@/components/bot-sprite";
 import { RepoGrid } from "@/components/repo-card";
 import { HeroShader } from "@/components/hero-shader";
 import { ScoutPatrol } from "@/components/scout-robot";
 import { HeroSearch } from "@/components/search-input";
 import { EmptyState, Eyebrow, SectionHeader } from "@/components/ui";
 import { CATEGORIES, categoriesByGroup, getCategory } from "@/data/categories";
-import { categoryCounts, getFreshness, queryRepos } from "@/lib/db/store";
-import { formatCount } from "@/lib/format";
-import type { RepoWithMeta } from "@/lib/types";
+import { beginnerPicks, categoryCounts, getFreshness } from "@/lib/db/store";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export const dynamic = "force-dynamic";
 
@@ -242,23 +246,6 @@ function Hero({ repoCount }: { repoCount: number }) {
 
 /* ═══════════════════════════ 2. Category boxes ═══════════════════════════ */
 
-/** Tiny bot that introduces each category box. Purely decorative. */
-function MiniBot() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 84 84" aria-hidden>
-      <line x1="42" y1="22" x2="42" y2="12" stroke="var(--brand)" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="42" cy="9" r="5" fill="var(--brand)" />
-      <rect x="7" y="37" width="8" height="15" rx="3.5" fill="var(--fg)" />
-      <rect x="69" y="37" width="8" height="15" rx="3.5" fill="var(--fg)" />
-      <rect x="14" y="21" width="56" height="46" rx="14" fill="var(--fg)" stroke="var(--brand)" strokeWidth="2" />
-      <g className="mascot-eyes">
-        <circle cx="32" cy="41" r="5" fill="var(--bg)" />
-        <circle cx="52" cy="41" r="5" fill="var(--bg)" />
-      </g>
-    </svg>
-  );
-}
-
 /** A friendly first sentence for every category box — new info, never a repeat
  *  of the name already written on the box. */
 const CAT_TIPS: Record<string, string> = {
@@ -329,6 +316,7 @@ function CategoryBoxes({ counts }: { counts: Record<string, number> }) {
                   <Link
                     key={c.slug}
                     href={`/repos/${c.slug}`}
+                    prefetch={false}
                     data-empty={n === 0 || undefined}
                     style={{ ["--card-accent" as string]: c.accent }}
                     className="cat-box group flex items-center gap-3 p-4"
@@ -472,7 +460,7 @@ export default async function DashboardPage() {
   const [freshness, counts, beginner] = await Promise.all([
     getFreshness(),
     categoryCounts(),
-    queryRepos({ sort: "stars", beginnerOnly: true, pageSize: 6 }),
+    beginnerPicks(6),
   ]);
   const empty = freshness.repoCount === 0;
 

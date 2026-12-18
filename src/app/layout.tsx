@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { MobileDock, SiteHeader } from "@/components/site-header";
 import { AsciiPreloader } from "@/components/ascii-preloader";
+import { MiniBotSprite } from "@/components/bot-sprite";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { SoundLayer } from "@/components/sound-layer";
 import { RouteBar } from "@/components/route-bar";
@@ -13,6 +14,7 @@ import { THEME_SCRIPT } from "@/components/theme-toggle";
 import { ToastProvider } from "@/components/toast";
 import { FreshnessBadge } from "@/components/freshness";
 import { QUICK_CATEGORY_SLUGS, getCategory } from "@/data/categories";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
@@ -21,18 +23,22 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", dis
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "RepoHunt: Hunt Your Repo. Build Better.", template: "%s · RepoHunt" },
-  description:
-    "Hunt your repo. RepoHunt is a plain-English map of GitHub for beginners and anyone who has never used GitHub — 37 categories ranked with live data from the official GitHub API.",
+  description: SITE_DESCRIPTION,
   keywords: ["github", "open source", "repositories", "developer tools", "frontend", "backend", "AI agents", "MCP servers", "beginners"],
   authors: [{ name: "RepoHunt" }],
   creator: "RepoHunt",
+  applicationName: SITE_NAME,
+  category: "technology",
+  robots: { index: true, follow: true },
   openGraph: {
     title: "RepoHunt: Hunt Your Repo. Build Better.",
     description:
       "A plain-English map of GitHub for beginners: 37 categories, active repositories and the facts you need to judge them. No sponsors, no fake numbers.",
     siteName: "RepoHunt",
     type: "website",
+    url: "/",
   },
   twitter: {
     card: "summary",
@@ -41,6 +47,33 @@ export const metadata: Metadata = {
       "New to GitHub? Find the right open-source repository across 37 plain-English categories, ranked with live GitHub data.",
   },
   icons: { icon: "/icon.svg" },
+};
+
+/** Structured data is rendered server-side in the initial HTML so crawlers see it without JS. */
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      inLanguage: "en",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/explore?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/icon.svg`,
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -72,6 +105,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
       </head>
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <a
@@ -80,6 +114,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
+        <MiniBotSprite />
         <AsciiPreloader />
         <SmoothScroll />
         <SoundLayer />
@@ -109,7 +144,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <ul className="mt-4 space-y-2.5 text-sm">
                   {FOOTER_NAV.map((n) => (
                     <li key={n.href}>
-                      <Link href={n.href} className="text-fg-2 transition-colors hover:text-accent-fg">
+                      <Link href={n.href} prefetch={false} className="text-fg-2 transition-colors hover:text-accent-fg">
                         {n.label}
                       </Link>
                     </li>
@@ -121,7 +156,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <ul className="mt-4 space-y-2.5 text-sm">
                   {QUICK_CATEGORY_SLUGS.slice(0, 6).map((slug) => (
                     <li key={slug}>
-                      <Link href={`/repos/${slug}`} className="text-fg-2 transition-colors hover:text-accent-fg">
+                      <Link href={`/repos/${slug}`} prefetch={false} className="text-fg-2 transition-colors hover:text-accent-fg">
                         {getCategory(slug)?.name}
                       </Link>
                     </li>

@@ -54,10 +54,10 @@ export function SpotlightTracker() {
       if (!e) return;
       // Do not write inline styles until the app is interactive: React is still
       // hydrating the streamed page, and a `--x/--y` style it never rendered is
-      // exactly what trips the hydration mismatch warning. `reveal-ready` lands
-      // right after mount, which can still be *during* hydration, so also wait
-      // for the document to be fully loaded — hydration always finished by then.
-      if (!root.classList.contains("reveal-ready")) return;
+      // exactly what trips the hydration mismatch warning. `app-ready` lands
+      // right after mount, and we also wait for the document to be fully loaded —
+      // hydration is always finished by then.
+      if (!root.classList.contains("app-ready")) return;
       if (document.readyState !== "complete") return;
 
       const card = e.target instanceof Element ? e.target.closest<HTMLElement>(".funky-card") : null;

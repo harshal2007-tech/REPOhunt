@@ -12,7 +12,7 @@ import { CATEGORIES, CATEGORY_GROUPS, QUICK_CATEGORY_SLUGS, getCategory } from "
 import { categoryCounts, facetCounts } from "@/lib/db/store";
 import { parseRepoQuery } from "@/lib/query-params";
 
-export const metadata: Metadata = { title: "Explore" };
+export const metadata: Metadata = { title: "Explore", alternates: { canonical: "/explore" } };
 export const dynamic = "force-dynamic";
 
 const VIEW_OPTIONS = [

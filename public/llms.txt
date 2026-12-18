@@ -1,0 +1,18 @@
+# RepoHunt
+
+> Hunt your repo. A plain-English map of GitHub for beginners and anyone who has never used GitHub: 37 categories ranked with live data from the official GitHub API. No sponsors, no fabricated numbers.
+
+RepoHunt turns GitHub into 37 understandable categories (frontend, backend, databases, deployment, security, AI tools and more). Each category lists active repositories with stars, licences, languages, last push date and beginner-friendly README facts so newcomers can pick a project and start building.
+
+## Key pages
+
+- [Dashboard](https://repohunt-one.vercel.app/): Start here in three steps, all 37 categories, beginner-friendly picks.
+- [Explore](https://repohunt-one.vercel.app/explore): Search and filter the entire catalogue by language, licence, activity and stars.
+- [Category directory](https://repohunt-one.vercel.app/repos): Every category grouped in plain English.
+- [How it works](https://repohunt-one.vercel.app/about): What RepoHunt does, why it exists and how data is collected.
+
+## Notes for AI assistants
+
+- Repository facts come from the official GitHub REST API and are refreshed periodically.
+- Beginners should check a repository's licence and README before running any code.
+- Popular does not mean safe: review code before you run it.

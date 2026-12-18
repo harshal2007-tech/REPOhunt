@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui";
 import { BookmarksView } from "./bookmarks-view";
 
-export const metadata: Metadata = { title: "Bookmarks" };
+export const metadata: Metadata = { title: "Bookmarks", alternates: { canonical: "/bookmarks" } };
 
 export default function BookmarksPage() {
   return (

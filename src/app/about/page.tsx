@@ -6,7 +6,7 @@ import { AboutGuide } from "@/components/about-guide";
 import { CATEGORIES, CATEGORY_GROUPS } from "@/data/categories";
 import { GLOSSARY } from "@/lib/beginner";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = { title: "About", alternates: { canonical: "/about" } };
 
 const SECTIONS: { icon: React.ReactNode; title: string; body: React.ReactNode }[] = [
   {

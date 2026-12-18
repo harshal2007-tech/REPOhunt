@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { useMotionOn } from "@/lib/motion";
 
 /**
- * ASCII preloader — a quick, character-based splash (Animata "kinetic loader"
- * style). It is purely decorative (`aria-hidden`, `pointer-events-none`), caps
- * itself at ~900ms, and gets out of the way immediately when motion is paused.
- * Content underneath is never blocked.
+ * ASCII boot chip — a compact, character-based status badge (Animata "kinetic
+ * loader" style). It is purely decorative (`aria-hidden`, `pointer-events-none`),
+ * sits in a corner instead of covering the page, caps itself at ~900ms, and
+ * gets out of the way immediately when motion is paused. The page underneath
+ * is visible and interactive from the very first paint.
  */
 
 const FRAMES = [
@@ -53,17 +54,13 @@ export function AsciiPreloader() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-[0] z-[80] grid place-items-center transition-opacity duration-500"
-      style={{ background: "var(--bg)", opacity: done ? 0 : 1 }}
+      className="pointer-events-none fixed bottom-20 right-3 z-[70] hidden select-none transition-opacity duration-500 sm:block md:bottom-4"
+      style={{ opacity: done ? 0 : 1 }}
     >
-      <div className="text-center">
-        <pre className="font-mono text-[13px] leading-relaxed tracking-[0.2em] text-brand sm:text-sm">
-          {`  ____  _____ ____   ___  ___  _  _ TK\n |  _ \\| ____|  _ \\ / _ \\|_ _|| \\ || |\n | |_) |  _| | |_) | | | || |  |  \\| |\n |  _ <| |___|  __/| |_| || |  | |\\  |\n |_| \\_\\_____|_|    \\___/ |_|  |_| \\_|`}
-        </pre>
-        <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.3em] text-muted">{FRAMES[frame]} {pct}%</p>
-        <div className="mx-auto mt-3 h-[3px] w-44 overflow-hidden rounded-full bg-surface-3" aria-hidden>
-          <div className="h-full rounded-full transition-[width] duration-150 ease-out" style={{ width: `${pct}%`, background: "linear-gradient(90deg, var(--brand), var(--brand-2))" }} />
-        </div>
+      <div className="flex items-center gap-2 rounded-full border border-line bg-surface/85 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted shadow-[0_10px_30px_-18px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+        <span className="live-dot" aria-hidden />
+        <span className="text-brand">{FRAMES[frame]}</span>
+        <span className="tabular-nums">{pct}%</span>
       </div>
     </div>
   );

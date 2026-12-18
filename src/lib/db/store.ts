@@ -13,6 +13,33 @@ type Row = Record<string, unknown>;
 const DAY_MS = 86_400_000;
 export const TRENDING_LABEL_MIN_WEEKLY_STARS = 25;
 
+/*
+ * Process-local TTL cache for the read-heavy catalogue aggregates that run on
+ * every request (layout counts, freshness badge, dashboard picks). Keyed by the
+ * DatabaseSync connection so tests that swap in a fresh in-memory DB never see
+ * stale rows, and cleared on every write so refreshes show up immediately.
+ */
+type ReadCacheEntry = { at: number; value: unknown };
+const readCache = new WeakMap<DatabaseSync, Map<string, ReadCacheEntry>>();
+
+async function cachedRead<T>(db: DatabaseSync, key: string, ttlMs: number, compute: () => T | Promise<T>): Promise<T> {
+  let map = readCache.get(db);
+  if (!map) {
+    map = new Map();
+    readCache.set(db, map);
+  }
+  const hit = map.get(key);
+  const now = Date.now();
+  if (hit && now - hit.at < ttlMs) return hit.value as T;
+  const value = await compute();
+  map.set(key, { at: now, value });
+  return value;
+}
+
+function invalidateReadCache(db: DatabaseSync) {
+  readCache.delete(db);
+}
+
 export function utcDay(d = new Date()): string {
   return d.toISOString().slice(0, 10);
 }
@@ -107,6 +134,7 @@ export async function upsertRepos(repos: Repo[], category?: { category: string; 
       }
     }
   });
+  invalidateReadCache(db);
   return unique.size;
 }
 
@@ -115,6 +143,7 @@ export async function markUnavailable(ids: number[]): Promise<void> {
   transaction(db, () => {
     for (const id of ids) db.prepare("UPDATE repositories SET unavailable = 1 WHERE id = ?").run(id);
   });
+  invalidateReadCache(db);
 }
 
 /** Recomputes star growth for each repo from daily snapshots. Never estimates missing history. */
@@ -140,16 +169,19 @@ export async function recomputeTrends(now = new Date()): Promise<void> {
          AND latest.day = (SELECT MAX(day) FROM star_snapshots WHERE repo_id = r.id AND day <= ? AND day >= ?)`,
     ).run(now.toISOString(), today, cutoff(2));
   });
+  invalidateReadCache(db);
 }
 
 /** Keeps daily snapshots for 400 days; older history is not needed for any trending window. */
 export async function pruneSnapshots(now = new Date()): Promise<void> {
-  getDb().prepare("DELETE FROM star_snapshots WHERE day < ?").run(utcDay(new Date(now.getTime() - 400 * DAY_MS)));
+  const db = getDb();
+  db.prepare("DELETE FROM star_snapshots WHERE day < ?").run(utcDay(new Date(now.getTime() - 400 * DAY_MS)));
+  invalidateReadCache(db);
 }
 
 export async function saveRepoDetails(d: RepoDetails): Promise<void> {
-  getDb()
-    .prepare(
+  const db = getDb();
+  db.prepare(
       `INSERT INTO repo_details (repo_id, readme_found, readme_url, install_heading, install_anchor, has_getting_started,
          readme_mentions, latest_release_tag, latest_release_url, latest_release_at, contributors_count, fetched_at, fetch_error)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
@@ -165,6 +197,7 @@ export async function saveRepoDetails(d: RepoDetails): Promise<void> {
       JSON.stringify(d.readmeMentions), d.latestReleaseTag, d.latestReleaseUrl, d.latestReleaseAt, d.contributorsCount,
       d.fetchedAt, d.fetchError,
     );
+  invalidateReadCache(db);
 }
 
 // ───────────────────────── refresh log + meta
@@ -182,9 +215,10 @@ export async function startRefresh(kind: string): Promise<number> {
 }
 
 export async function finishRefresh(id: number, status: "ok" | "partial" | "error", upserted: number, requests: number, message?: string) {
-  getDb()
-    .prepare("UPDATE refresh_log SET finished_at = ?, status = ?, repos_upserted = ?, requests = ?, message = ? WHERE id = ?")
+  const db = getDb();
+  db.prepare("UPDATE refresh_log SET finished_at = ?, status = ?, repos_upserted = ?, requests = ?, message = ? WHERE id = ?")
     .run(new Date().toISOString(), status, upserted, requests, message ?? null, id);
+  invalidateReadCache(db);
 }
 
 export async function getMeta(key: string): Promise<string | null> {
@@ -193,7 +227,9 @@ export async function getMeta(key: string): Promise<string | null> {
 }
 
 export async function setMeta(key: string, value: string): Promise<void> {
-  getDb().prepare("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, value);
+  const db = getDb();
+  db.prepare("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, value);
+  invalidateReadCache(db);
 }
 
 export async function lastRefreshOfKind(kind: string): Promise<string | null> {
@@ -409,10 +445,21 @@ export async function facetCounts(category?: string): Promise<{ languages: { val
 }
 
 export async function categoryCounts(): Promise<Record<string, number>> {
-  const rows = getDb()
-    .prepare("SELECT rc.category, COUNT(DISTINCT rc.repo_id) AS n FROM repo_categories rc JOIN repositories r ON r.id = rc.repo_id WHERE r.unavailable = 0 GROUP BY rc.category")
-    .all() as Row[];
-  return Object.fromEntries(rows.map((r) => [String(r.category), Number(r.n)]));
+  const db = getDb();
+  return cachedRead(db, "categoryCounts", 30_000, () => {
+    const rows = db
+      .prepare("SELECT rc.category, COUNT(DISTINCT rc.repo_id) AS n FROM repo_categories rc JOIN repositories r ON r.id = rc.repo_id WHERE r.unavailable = 0 GROUP BY rc.category")
+      .all() as Row[];
+    return Object.fromEntries(rows.map((r) => [String(r.category), Number(r.n)]));
+  });
+}
+
+/** Dashboard beginner picks: an expensive README/licence join that changes slowly. */
+export async function beginnerPicks(pageSize = 6): Promise<RepoPage> {
+  const db = getDb();
+  return cachedRead(db, `beginnerPicks:${pageSize}`, 30_000, () =>
+    queryRepos({ sort: "stars", beginnerOnly: true, pageSize }),
+  );
 }
 
 export interface CatalogStats {
@@ -448,20 +495,22 @@ async function snapshotDayCount(): Promise<number> {
 
 export async function getFreshness(): Promise<Freshness> {
   const db = getDb();
-  const last = db
-    .prepare("SELECT finished_at, status FROM refresh_log WHERE finished_at IS NOT NULL AND status IN ('ok','partial') ORDER BY id DESC LIMIT 1")
-    .get() as Row | undefined;
-  const repoCount = Number((db.prepare("SELECT COUNT(*) AS n FROM repositories WHERE unavailable = 0").get() as Row).n);
-  const snap = db.prepare("SELECT COUNT(DISTINCT day) AS n, MIN(day) AS first FROM star_snapshots").get() as Row;
-  const rl = await getMeta("rate_limited_until");
-  return {
-    lastRefreshAt: (last?.finished_at as string | undefined) ?? null,
-    lastRefreshStatus: (last?.status as string | undefined) ?? null,
-    repoCount,
-    snapshotDays: Number(snap.n),
-    firstSnapshotDay: (snap.first as string | null) ?? null,
-    rateLimitedUntil: rl && Date.parse(rl) > Date.now() ? rl : null,
-  };
+  return cachedRead(db, "freshness", 10_000, async () => {
+    const last = db
+      .prepare("SELECT finished_at, status FROM refresh_log WHERE finished_at IS NOT NULL AND status IN ('ok','partial') ORDER BY id DESC LIMIT 1")
+      .get() as Row | undefined;
+    const repoCount = Number((db.prepare("SELECT COUNT(*) AS n FROM repositories WHERE unavailable = 0").get() as Row).n);
+    const snap = db.prepare("SELECT COUNT(DISTINCT day) AS n, MIN(day) AS first FROM star_snapshots").get() as Row;
+    const rl = await getMeta("rate_limited_until");
+    return {
+      lastRefreshAt: (last?.finished_at as string | undefined) ?? null,
+      lastRefreshStatus: (last?.status as string | undefined) ?? null,
+      repoCount,
+      snapshotDays: Number(snap.n),
+      firstSnapshotDay: (snap.first as string | null) ?? null,
+      rateLimitedUntil: rl && Date.parse(rl) > Date.now() ? rl : null,
+    };
+  });
 }
 
 /** Ids + node ids of stored repos, oldest-fetched first (for batched refresh). */

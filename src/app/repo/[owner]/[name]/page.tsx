@@ -30,7 +30,13 @@ async function load(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const repo = await load(params);
-  return repo ? { title: repo.fullName, description: repo.description || undefined } : { title: "Repository not found" };
+  return repo
+    ? {
+        title: repo.fullName,
+        description: repo.description || undefined,
+        alternates: { canonical: `/repo/${repo.owner}/${repo.name}` },
+      }
+    : { title: "Repository not found" };
 }
 
 function Stat({ icon, label, value, hint }: { icon: React.ReactNode; label: string; value: React.ReactNode; hint?: string }) {

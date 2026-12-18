@@ -18,7 +18,9 @@ type Props = { params: Promise<{ category: string }>; searchParams: Promise<Reco
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = getCategory((await params).category);
-  return { title: c ? `${c.name} repositories` : "Category not found", description: c?.summary };
+  return c
+    ? { title: `${c.name} repositories`, description: c.summary, alternates: { canonical: `/repos/${c.slug}` } }
+    : { title: "Category not found" };
 }
 
 const SORTS = [

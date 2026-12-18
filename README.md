@@ -73,7 +73,7 @@ pairs**. Light mode leans on the indigo/violet brand family (`#4a5cf0` →
 `#7c4dff`, built on `--brand` / `--brand-2`); dark mode swaps the hero pair to
 neon rose and copper (`#ff5f80` → `#f0a35e`). The same custom properties
 (`--hero-accent`, `--hero-accent-2`) drive the speech-bubble frame, corner
-sparks, swoosh underline, floating stars and embers, scribbles, coin aura,
+sparks, swoosh underline, drifting embers, scribbles, coin aura,
 orbit and runway, voice arcs, and robot glow, so light mode never picks up a
 stray maroon and dark mode keeps its saturated glow. The cursor trail uses the
 same brand pair. Category colour still lives only on a card's own band or cover
@@ -216,10 +216,9 @@ Data flow: `npm run collect` runs GitHub **search** queries per subcategory
 (`fork:false archived:false stars:>=N pushed:>=…`), deduplicates by GitHub's
 numeric repository id, and stores metadata in SQLite. Pages read only from that
 local store, so browsing keeps working when GitHub is unreachable or rate
-limited. Daily star snapshots are what make *Trending* possible; until enough
-snapshots exist, the Trending section says it is still warming up and points
-to the live Beginner-friendly picks below. The dashboard tour is Trending
-repositories (two tabs: Trending and Beginner friendly), Beginner-friendly
+limited. Daily star snapshots are what make *Trending* possible; it lives in
+Explore, where the view explains it is still warming up until enough snapshots
+exist. The dashboard tour is the category directory, live Beginner-friendly
 picks, and the Start-here guide.
 
 ---

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowRight, Bookmark, Database as DatabaseIcon, Flame, GraduationCap,
+  ArrowRight, Bookmark, Database as DatabaseIcon, GraduationCap,
   MousePointerClick, ShieldCheck,
 } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
@@ -46,9 +46,6 @@ const GITHUB_PATH =
 
 /* ══════════════════════════════ 1. Hero ═══════════════════════════════════ */
 
-const STAR_PATH =
-  "M50 0c2.4 34.5 15.5 47.6 50 50-34.5 2.4-47.6 15.5-50 50-2.4-34.5-15.5-47.6-50-50C34.5 47.6 47.6 34.5 50 0Z";
-
 /** Slow embers drifting up behind the hero, borrowed from the reference poster. */
 const EMBERS = [
   { left: "6%", bottom: "6%", delay: "0s", dur: "7.5s" },
@@ -61,15 +58,9 @@ const EMBERS = [
   { left: "94%", bottom: "5%", delay: "-3.7s", dur: "9.4s" },
 ];
 
-function HeroStars() {
+function HeroEmbers() {
   return (
-    <div className="hero-stars pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {["st1", "st2", "st3", "st4", "st5"].map((cls) => (
-        <svg key={cls} className={`hero-star ${cls}`} viewBox="0 0 100 100">
-          <path d={STAR_PATH} />
-          <circle cx="50" cy="50" r="7" />
-        </svg>
-      ))}
+    <div className="hero-embers pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       {EMBERS.map((e, i) => (
         <span
           key={i}
@@ -86,7 +77,7 @@ function Hero({ repoCount }: { repoCount: number }) {
     <section className="noise paper-stage relative -mt-16 overflow-hidden pt-[92px] sm:pt-[100px] lg:pt-[112px]">
       <HeroShader />
       <Scribbles />
-      <HeroStars />
+      <HeroEmbers />
       <div className="hero-spotlight parallax-mid pointer-events-none absolute inset-0" aria-hidden />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
@@ -378,29 +369,7 @@ function CategoryBoxes({ counts }: { counts: Record<string, number> }) {
   );
 }
 
-/* ══════════════════════════ 3. Top repositories ══════════════════════════ */
-
-const TABS = [
-  { href: "/explore?view=trending-week", label: "Trending", icon: Flame, active: true },
-  { href: "/explore?beginner=1", label: "Beginner friendly", icon: GraduationCap },
-];
-
-function TopTabs() {
-  return (
-    <div className="mask-fade-x -mx-1 mb-6 overflow-x-auto px-1 pb-1">
-      <div className="tab-liquid">
-        {TABS.map((t) => (
-          <Link key={t.href} href={t.href} data-active={t.active ? "true" : undefined}>
-            <t.icon className="size-3.5" aria-hidden />
-            {t.label}
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ═══════════════════════ 4. Start here + closing ═══════════════════════ */
+/* ═══════════════════════ 3. Start here + closing ═══════════════════════ */
 
 function StartHere() {
   const steps = [
@@ -500,10 +469,9 @@ function StartHere() {
 /* ══════════════════════════════════ Page ══════════════════════════════════ */
 
 export default async function DashboardPage() {
-  const [freshness, counts, trending, beginner] = await Promise.all([
+  const [freshness, counts, beginner] = await Promise.all([
     getFreshness(),
     categoryCounts(),
-    queryRepos({ view: "trending-week", pageSize: 6 }),
     queryRepos({ sort: "stars", beginnerOnly: true, pageSize: 6 }),
   ]);
   const empty = freshness.repoCount === 0;
@@ -538,27 +506,7 @@ export default async function DashboardPage() {
             <CategoryBoxes counts={counts} />
           </section>
 
-          {/* 3 ── trending */}
-          <section data-reveal className="mx-auto max-w-7xl px-4 sm:px-6">
-            <SectionHeader
-              eyebrow="Momentum · this week"
-              icon={<Flame className="size-4 text-brand-2" aria-hidden />}
-              title="Trending repositories"
-              description="Most stars gained over the last 7 days, measured from RepoHunt's own star snapshots."
-              href="/explore?view=trending-week"
-            />
-            <TopTabs />
-            {trending.items.length ? (
-              <RepoGrid repos={trending.items} ranked />
-            ) : (
-              <EmptyState icon={<Flame className="size-5" />} title="Trending is still warming up">
-                Trending is measured from RepoHunt&apos;s own daily star snapshots, so it appears after a few days of history
-                {freshness.firstSnapshotDay ? ` (recording since ${freshness.firstSnapshotDay})` : ""}. Beginner-friendly picks are live below.
-              </EmptyState>
-            )}
-          </section>
-
-          {/* 4 ── beginner friendly */}
+          {/* 3 ── beginner friendly */}
           <section data-reveal className="mx-auto max-w-7xl px-4 sm:px-6">
             <SectionHeader
               eyebrow="Start here"
@@ -576,7 +524,7 @@ export default async function DashboardPage() {
             )}
           </section>
 
-          {/* 5 ── guide + closing */}
+          {/* 4 ── guide + closing */}
           <section data-reveal className="mx-auto max-w-7xl px-4 sm:px-6">
             <StartHere />
           </section>

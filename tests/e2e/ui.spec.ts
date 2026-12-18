@@ -56,21 +56,19 @@ test.describe("dashboard", () => {
     expect(badges.y - (header.y + header.height)).toBeGreaterThanOrEqual(12);
   });
 
-  test("dashboard keeps Trending and Beginner-friendly picks without Recently updated, Most starred or Rising stars", async ({ page }) => {
+  test("dashboard keeps Beginner-friendly picks without Trending, Recently updated, Most starred or Rising stars", async ({ page }) => {
     await page.goto("/");
     const main = page.locator("main");
-    await expect(main.getByRole("heading", { name: "Trending repositories" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Find your category" })).toBeVisible();
     await expect(main.getByRole("heading", { name: "Beginner-friendly picks" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: /Trending repositories/i })).toHaveCount(0);
+    await expect(main.locator(".tab-liquid")).toHaveCount(0);
     await expect(main.getByRole("heading", { name: "Recently updated" })).toHaveCount(0);
     await expect(main.getByRole("heading", { name: /Most starred/i })).toHaveCount(0);
     await expect(main.getByRole("heading", { name: /Rising stars/i })).toHaveCount(0);
     await expect(main.getByRole("link", { name: /Recently updated/i })).toHaveCount(0);
     await expect(main.getByRole("link", { name: /Most starred/i })).toHaveCount(0);
     await expect(main.getByRole("link", { name: /Rising stars/i })).toHaveCount(0);
-    // Trending stays "Trending repositories" with only the two live tabs.
-    const tabs = main.locator(".tab-liquid a");
-    await expect(tabs).toHaveCount(2);
-    await expect(tabs).toContainText(["Trending", "Beginner friendly"]);
   });
 
   test("About is trimmed to four info cards and four beginner-first FAQs", async ({ page }) => {
@@ -188,7 +186,7 @@ test.describe("dashboard", () => {
     expect(Math.abs(x2 - x1), "patrol keeps moving inside its runway").toBeGreaterThan(0.5);
   });
 
-  test("hero animations run: speech bubble, GitHub coin, orbit, stars, voice and swoosh", async ({ page }) => {
+  test("hero animations run: speech bubble, GitHub coin, orbit, embers, voice and swoosh", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" }); // OS hint must not blank the site
     await page.goto("/");
     const running = await page.evaluate(() => {
@@ -200,7 +198,6 @@ test.describe("dashboard", () => {
         ".slogan-sheen::before",
         ".hero-swoosh path",
         ".hero-say-wave span",
-        ".hero-star.st1",
         ".hero-ember",
         ".hero-orbit",
         ".coin",
@@ -467,7 +464,7 @@ test.describe("theme and motion", () => {
     await expect(page.locator(".slogan-box")).toHaveCSS("animation-name", "box-breathe");
     await expect(page.locator(".hero-say-wave span").first()).toHaveCSS("animation-name", "voice-bar");
     await expect(page.locator(".bot-voice span").first()).toHaveCSS("animation-name", "bot-voice-arc");
-    await expect(page.locator(".hero-star.st1")).toHaveCSS("animation-name", "hero-star-pulse");
+    await expect(page.locator(".hero-ember").first()).toHaveCSS("animation-name", "ember-rise");
     await expect(page.locator(".hero-swoosh path").first()).toHaveCSS("animation-name", "swoosh-draw");
   });
 

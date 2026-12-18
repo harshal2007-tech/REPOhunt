@@ -1671,8 +1671,8 @@
   }
   .coin-face.back { transform: rotateY(180deg); }
   .coin-face svg {
-    width: 54%;
-    height: 54%;
+    width: 58%;
+    height: 58%;
     color: #fff;
     filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.9));
   }
@@ -1811,10 +1811,10 @@
     position: relative;
   }
   .hero-scene {
-    --coin-size: clamp(88px, 23.5vw, 112px);
+    --coin-size: clamp(104px, 27vw, 120px);
     --ring-orbit: -0.72;
     position: relative;
-    height: 148px;
+    height: 158px;
     margin-inline: auto;
     isolation: isolate;
   }
@@ -1993,44 +1993,14 @@
   .robot-art .bot-spark.s2 { animation-delay: -0.9s; }
   .robot-art .bot-spark.s3 { animation-delay: -1.7s; }
 
-  /* ── Hero poster: 4-point sparkle stars + drifting embers ─────────────── */
-  .hero-stars {
+  /* ── Hero poster: drifting embers ─────────────────────────────────────── */
+  .hero-embers {
     position: absolute;
     inset: 0;
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
   }
-  .hero-star {
-    position: absolute;
-    width: var(--star-size, 28px);
-    height: var(--star-size, 28px);
-    overflow: visible;
-    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--hero-accent-2) 45%, transparent));
-    animation: hero-star-pulse 7s ease-in-out infinite alternate;
-    will-change: transform, opacity;
-  }
-  .hero-star path {
-    fill: color-mix(in srgb, var(--hero-accent-2) 12%, #fff);
-    stroke: var(--hero-accent);
-    stroke-width: 2.6;
-    stroke-linejoin: round;
-  }
-  .hero-star circle {
-    fill: var(--hero-accent);
-  }
-  .dark .hero-star path {
-    fill: color-mix(in srgb, var(--surface) 52%, var(--hero-accent-2));
-    stroke: var(--hero-accent-2);
-  }
-  .dark .hero-star circle {
-    fill: var(--fg);
-  }
-  .hero-star.st1 { left: 43%; top: 8%; --star-size: 30px; animation-delay: -1.2s; }
-  .hero-star.st2 { right: 4%; top: 15%; --star-size: 48px; animation-delay: -3.4s; animation-duration: 8.5s; }
-  .hero-star.st3 { left: 36%; bottom: 10%; --star-size: 34px; animation-delay: -5s; }
-  .hero-star.st4 { right: 2%; bottom: 22%; --star-size: 22px; animation-delay: -2.2s; animation-duration: 6s; }
-  .hero-star.st5 { left: 2%; top: 38%; --star-size: 20px; animation-delay: -4.1s; animation-duration: 6.5s; }
 
   .hero-ember {
     position: absolute;
@@ -2160,11 +2130,6 @@
 
   /* Phones + tablets: the coin emblem leads above the slogan card. */
   @media (max-width: 1023px) {
-    .hero-star.st1 { display: none; }
-    .hero-star.st2 { top: 25%; right: 2%; --star-size: 32px; }
-    .hero-star.st3 { left: 3%; bottom: 22%; --star-size: 22px; }
-    .hero-star.st4 { display: none; }
-    .hero-star.st5 { left: 3%; top: 30%; --star-size: 16px; }
     .bot-voice {
       left: 16%;
       top: 11%;
@@ -2173,9 +2138,9 @@
   }
   @media (min-width: 640px) {
     .hero-scene {
-      --coin-size: clamp(126px, 17vw, 164px);
+      --coin-size: clamp(150px, 18.5vw, 188px);
       --ring-orbit: -0.78;
-      height: 228px;
+      height: 248px;
     }
     .hero-coin {
       top: 47%;
@@ -2197,8 +2162,8 @@
   /* Desktop: slogan card (with Aegis inside) left, larger coin orbit right. */
   @media (min-width: 1024px) {
     .hero-scene {
-      --coin-size: clamp(176px, 15.2vw, 224px);
-      height: clamp(320px, 27vw, 380px);
+      --coin-size: clamp(200px, 17.5vw, 252px);
+      height: clamp(340px, 29vw, 404px);
     }
     .hero-coin {
       top: 48%;
@@ -2377,10 +2342,6 @@
 @keyframes box-breathe {
   0%, 100% { transform: perspective(1400px) rotateX(calc(0deg + var(--rx, 0deg))) rotateY(calc(-3.5deg + var(--ry, 0deg))) translateY(0); }
   50% { transform: perspective(1400px) rotateX(calc(1.6deg + var(--rx, 0deg))) rotateY(calc(3.5deg + var(--ry, 0deg))) translateY(-7px); }
-}
-@keyframes hero-star-pulse {
-  from { transform: rotate(-6deg) scale(0.88); opacity: 0.55; }
-  to { transform: rotate(8deg) scale(1.08); opacity: 1; }
 }
 @keyframes ember-rise {
   0% { transform: translate3d(0, 0, 0) rotate(-30deg) scale(0.7); opacity: 0; }

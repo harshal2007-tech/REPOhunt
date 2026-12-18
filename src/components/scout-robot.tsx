@@ -2,10 +2,10 @@ import { ArrowRight } from "lucide-react";
 
 /**
  * "Aegis" — RepoHunt's patrolling humanoid mech. A cinematic, movie-style
- * android: faceted white ceramic armour over a gunmetal endoskeleton, with
- * crimson reactor and visor eyes that pick up the site's maroon accent. Drawn
- * in SVG so it stays crisp at any size and adapts to light/dark through CSS
- * custom properties. Purely decorative.
+ * android: faceted white ceramic armour over a gunmetal endoskeleton, with a
+ * reactor and visor that glow indigo in light mode and neon rose in dark mode.
+ * Drawn in SVG so it stays crisp at any size and adapts to light/dark through
+ * CSS custom properties. Purely decorative.
  */
 export function ScoutRobot({ className = "" }: { className?: string }) {
   return (
@@ -405,15 +405,16 @@ export function ScoutRobot({ className = "" }: { className?: string }) {
 }
 
 /**
- * Full-width hero runway: Aegis walks continuously left → right across the
- * page, carrying its animated "Hunt your repo" speech bubble and arrow.
- * Purely decorative and pointer-transparent.
+ * Hero mascot stage: Aegis paces gently left ⇄ right inside its own compact
+ * runway with a bounded animation, so the whole robot and its "Hunt your repo"
+ * speech bubble are always fully inside the stage and the viewport — never
+ * half cut off at an edge. Purely decorative and pointer-transparent.
  */
 export function ScoutPatrol() {
   return (
-    <div className="hero-runway relative z-10 overflow-hidden" aria-hidden="true">
-      <div className="robot-patrol pointer-events-none absolute bottom-[20px] left-0">
-        <div className="relative">
+    <div className="hero-runway relative z-10 w-full" aria-hidden="true">
+      <div className="robot-patrol pointer-events-none absolute">
+        <div className="robot-group">
           <div className="robot-bob">
             <ScoutRobot />
           </div>

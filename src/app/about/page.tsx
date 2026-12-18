@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Compass, Database, GraduationCap, HelpCircle, Layers, ShieldCheck, Sparkles } from "lucide-react";
 import { PageHeader, SectionHeader } from "@/components/ui";
+import { AboutGuide } from "@/components/about-guide";
 import { CATEGORIES, CATEGORY_GROUPS } from "@/data/categories";
 import { GLOSSARY } from "@/lib/beginner";
 
@@ -110,8 +111,10 @@ export default function AboutPage() {
         </div>
       </PageHeader>
 
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <div className="stagger space-y-4">
+      <div className="mx-auto max-w-3xl px-4 pb-12 pt-8 sm:px-6">
+        <AboutGuide />
+
+        <div className="stagger mt-10 space-y-4">
           {SECTIONS.map((s) => (
             <section key={s.title} className="funky-card group rounded-3xl border border-line p-6">
               <span className="card-rail" aria-hidden />

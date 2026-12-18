@@ -152,7 +152,7 @@ export function SpotlightTracker() {
         dot.className = "trail-dot";
         dot.style.left = `${e.clientX}px`;
         dot.style.top = `${e.clientY}px`;
-        dot.style.background = trailCount++ % 2 ? "var(--ember, #ea6a1c)" : "var(--brand)";
+        dot.style.background = trailCount++ % 2 ? "var(--brand-2)" : "var(--brand)";
         layer.appendChild(dot);
         window.setTimeout(() => dot.remove(), 780);
       }

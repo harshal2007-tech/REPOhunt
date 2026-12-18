@@ -4,9 +4,10 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 /**
- * Living hero backdrop: a domain-warped FBM shader (Three.js) in cobalt and
- * ember, breathing slowly and leaning toward the cursor. It is a texture, not
- * decoration for its own sake — alpha is kept low so type always wins.
+ * Living hero backdrop: a domain-warped FBM shader (Three.js) that breathes
+ * slowly and leans toward the cursor. Two theme-aware palettes keep it honest:
+ * airy indigo/lavender clouds on the light paper, deep violet/rose glow on the
+ * dark stage. Alpha stays low so type always wins.
  *
  * Pauses off-screen, caps pixel ratio, disposes everything on unmount, and
  * stops when the user pauses motion from the header toggle.
@@ -25,7 +26,10 @@ precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uMouse;
-uniform float uDark;
+uniform vec3 uColA;
+uniform vec3 uColB;
+uniform vec3 uColRing;
+uniform float uAlpha;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -72,17 +76,15 @@ void main() {
   );
   float f = fbm(p * 1.9 + 2.6 * r);
 
-  vec3 cobalt = vec3(0.184, 0.42, 1.0);
-  vec3 ember  = vec3(0.91, 0.365, 0.09);
-  vec3 col = mix(cobalt, ember, smoothstep(0.25, 0.85, f));
+  vec3 col = mix(uColA, uColB, smoothstep(0.25, 0.85, f));
 
   // hollow ring accent, very subtle
   float ring = smoothstep(0.012, 0.0, abs(length(uv - vec2(0.72, 0.42)) - 0.21));
-  col = mix(col, vec3(0.91, 0.365, 0.09), ring * 0.35 * f);
+  col = mix(col, uColRing, ring * 0.35 * f);
 
   float body = smoothstep(0.42, 0.95, f);
   float topFade = smoothstep(0.0, 0.35, uv.y) * smoothstep(1.0, 0.55, uv.y);
-  float a = body * (0.34 + 0.18 * uDark) * (0.35 + 0.65 * topFade);
+  float a = body * uAlpha * (0.35 + 0.65 * topFade);
 
   gl_FragColor = vec4(col, a);
 }
@@ -107,12 +109,35 @@ export function HeroShader() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const LIGHT = {
+      a: new THREE.Color("#5a6bff"),
+      b: new THREE.Color("#a98bff"),
+      ring: new THREE.Color("#7c4dff"),
+      alpha: 0.2,
+    };
+    const DARK = {
+      a: new THREE.Color("#5b4bff"),
+      b: new THREE.Color("#ff4f7d"),
+      ring: new THREE.Color("#ff5f80"),
+      alpha: 0.5,
+    };
     const uniforms = {
       uRes: { value: new THREE.Vector2(1, 1) },
       uTime: { value: 0 },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-      uDark: { value: document.documentElement.classList.contains("dark") ? 1 : 0 },
+      uColA: { value: new THREE.Color() },
+      uColB: { value: new THREE.Color() },
+      uColRing: { value: new THREE.Color() },
+      uAlpha: { value: 0 },
     };
+    const applyTheme = () => {
+      const p = document.documentElement.classList.contains("dark") ? DARK : LIGHT;
+      uniforms.uColA.value.copy(p.a);
+      uniforms.uColB.value.copy(p.b);
+      uniforms.uColRing.value.copy(p.ring);
+      uniforms.uAlpha.value = p.alpha;
+    };
+    applyTheme();
     const material = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
@@ -139,9 +164,7 @@ export function HeroShader() {
     };
     window.addEventListener("pointermove", onMove, { passive: true });
 
-    const themeObs = new MutationObserver(() => {
-      uniforms.uDark.value = document.documentElement.classList.contains("dark") ? 1 : 0;
-    });
+    const themeObs = new MutationObserver(applyTheme);
     themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     let visible = true;

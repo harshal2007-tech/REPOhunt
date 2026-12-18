@@ -10,8 +10,8 @@ import { categoryCounts } from "@/lib/db/store";
 function MiniBot() {
   return (
     <svg width="26" height="26" viewBox="0 0 84 84" aria-hidden>
-      <line x1="42" y1="22" x2="42" y2="12" stroke="#ea6a1c" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="42" cy="9" r="5" fill="#ea6a1c" />
+      <line x1="42" y1="22" x2="42" y2="12" stroke="var(--brand)" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="42" cy="9" r="5" fill="var(--brand)" />
       <rect x="7" y="37" width="8" height="15" rx="3.5" fill="var(--fg)" />
       <rect x="69" y="37" width="8" height="15" rx="3.5" fill="var(--fg)" />
       <rect x="14" y="21" width="56" height="46" rx="14" fill="var(--fg)" stroke="var(--brand)" strokeWidth="2" />

@@ -1148,16 +1148,18 @@
     opacity: 0.3;
   }
 
-  /* ── Scoped maroon accent pair for the two hero objects (slogan box and
-     GitHub coin). Maroon replaces the lavender/rust tint on those two elements
-     only — the rest of the site keeps the navy/lavender palette. ── */
+  /* ── Theme-aware hero accent pair (slogan box, coin aura, runway, robot
+     bubble + floating sparks). Light mode follows the lavender/indigo brand
+     family; dark mode keeps the warm neon rose + copper glow. ── */
   .paper-stage {
-    --hero-accent: #8b1f35;
-    --hero-accent-2: #6d3e28;
+    --hero-accent: #4a5cf0;
+    --hero-accent-2: #7c4dff;
+    --robot-w: clamp(160px, 15.2vw, 220px);
+    --patrol-distance: clamp(8px, 2vw, 28px);
   }
   .dark .paper-stage {
-    --hero-accent: #e05770;
-    --hero-accent-2: #c08450;
+    --hero-accent: #ff5f80;
+    --hero-accent-2: #f0a35e;
   }
 
   /* ── The slogan box: the ONLY boxed element in the hero. ──
@@ -1397,7 +1399,13 @@
 
   /* Animated warm gradient for the slogan's second line ("better."). */
   .text-hero-grad {
-    background: linear-gradient(96deg, var(--hero-accent) 0%, var(--hero-accent-2) 40%, var(--hero-accent) 74%, var(--hero-accent-2) 100%);
+    background: linear-gradient(
+      96deg,
+      var(--hero-accent, var(--brand)) 0%,
+      var(--hero-accent-2, var(--brand-2)) 40%,
+      var(--hero-accent, var(--brand)) 74%,
+      var(--hero-accent-2, var(--brand-2)) 100%
+    );
     background-size: 260% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -1799,7 +1807,7 @@
   .glass-tube {
     background:
       radial-gradient(90% 90% at 30% 15%, rgba(255, 255, 255, 0.35), transparent 55%),
-      linear-gradient(140deg, color-mix(in srgb, var(--surface) 40%, transparent) 0%, color-mix(in srgb, var(--brand) 10%, transparent) 55%, color-mix(in srgb, var(--ember, #ea6a1c) 12%, transparent) 100%);
+      linear-gradient(140deg, color-mix(in srgb, var(--surface) 40%, transparent) 0%, color-mix(in srgb, var(--brand) 10%, transparent) 55%, color-mix(in srgb, var(--hero-accent-2) 12%, transparent) 100%);
     -webkit-backdrop-filter: blur(20px) saturate(1.6);
     backdrop-filter: blur(20px) saturate(1.6);
     border: 1px solid color-mix(in srgb, var(--brand) 28%, var(--line-strong));
@@ -1811,21 +1819,25 @@
   .dark .glass-tube {
     background:
       radial-gradient(90% 90% at 30% 15%, rgba(255, 255, 255, 0.14), transparent 55%),
-      linear-gradient(140deg, rgba(255, 255, 255, 0.07) 0%, color-mix(in srgb, var(--brand) 12%, transparent) 55%, color-mix(in srgb, var(--ember, #ea6a1c) 14%, transparent) 100%);
+      linear-gradient(140deg, rgba(255, 255, 255, 0.07) 0%, color-mix(in srgb, var(--brand) 12%, transparent) 55%, color-mix(in srgb, var(--hero-accent-2) 14%, transparent) 100%);
   }
-  /* ── Hero runway + "Aegis" humanoid mech mascot ─────────────────────── */
-  .hero-runway {
+  /* ── Hero stage: compact coin + Aegis humanoid mech mascot ───────────── */
+  .hero-visual {
     position: relative;
-    height: clamp(320px, 29.4vw, 416px);
-    margin-top: 0.25rem;
   }
-  /* Moving dashed route the Scout walks along, left → right. */
+  .hero-runway {
+    --lane-pad: 12px;
+    position: relative;
+    width: 100%;
+    height: calc(var(--robot-w, clamp(160px, 15.2vw, 220px)) * 1.3334 + var(--lane-pad) * 2 + 4px);
+  }
+  /* Moving dashed route the Scout paces along, left ⇄ right in the centre. */
   .hero-runway::before {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 20px;
+    bottom: var(--lane-pad);
     height: 2px;
     pointer-events: none;
     background: repeating-linear-gradient(
@@ -1842,27 +1854,35 @@
     content: "";
     position: absolute;
     inset: auto 0 0 0;
-    height: 72%;
+    height: 82%;
     pointer-events: none;
-    background: radial-gradient(58% 62% at 50% 88%, color-mix(in srgb, var(--hero-accent) 10%, transparent), transparent 72%);
+    background: radial-gradient(58% 62% at 50% 88%, color-mix(in srgb, var(--hero-accent) 12%, transparent), transparent 72%);
   }
+  /* Bounded pacing: the Scout and its bubble always stay fully inside the
+     stage and inside the viewport (never half cut off at an edge). */
   .robot-patrol {
+    bottom: var(--lane-pad);
+    left: 50%;
     z-index: 1;
-    animation: robot-patrol 22s linear infinite;
-    animation-delay: -8s;
+    animation: robot-patrol 7.5s ease-in-out infinite alternate;
     will-change: transform;
   }
+  .robot-group {
+    display: flex;
+    align-items: flex-start;
+  }
   .robot-bob {
+    flex-shrink: 0;
     transform-origin: 50% 94%;
     animation: bot-bob 0.56s ease-in-out infinite;
   }
   .robot-art {
     display: block;
     overflow: visible;
-    width: clamp(196px, 20.2vw, 290px);
+    width: var(--robot-w, clamp(160px, 15.2vw, 220px));
     height: auto;
-    /* White ceramic armour + gunmetal endoskeleton + crimson energy, tuned to
-       sit on the light hero and invert cleanly in dark mode. */
+    /* White ceramic armour + gunmetal endoskeleton + energy core, tuned to
+       sit on the light hero and glow neon in dark mode. */
     --rb-hi: #ffffff;
     --rb-mid: #e9e6f2;
     --rb-lo: #bdb7d0;
@@ -1872,9 +1892,9 @@
     --rb-dark-lo: #0b0911;
     --rb-edge: #8f88a8;
     --rb-line: rgba(26, 21, 38, 0.6);
-    --rb-glow: #d81b45;
-    --rb-glow-hot: #ff9db2;
-    --rb-glow-deep: #7d1028;
+    --rb-glow: #4a5cf0;
+    --rb-glow-hot: #b8c4ff;
+    --rb-glow-deep: #3a2ea8;
     --rb-steel-1: #dedbe9;
     --rb-steel-2: #6c6684;
     filter: drop-shadow(0 26px 26px color-mix(in srgb, #1a1526 26%, transparent));
@@ -1914,17 +1934,18 @@
   .robot-art .bot-spark.s2 { animation-delay: -0.9s; }
   .robot-art .bot-spark.s3 { animation-delay: -1.7s; }
 
-  /* Speech bubble riding alongside the Scout. */
+  /* Speech bubble riding alongside the Scout (in-flow so the whole group
+     stays centred and inside the stage on every screen size). */
   .robot-speech {
-    position: absolute;
-    left: calc(100% - clamp(12px, 1.6vw, 24px));
-    bottom: 57%;
+    position: relative;
+    margin-left: -6px;
+    margin-top: clamp(10px, 2.4vw, 26px);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 1px;
     width: max-content;
-    padding: 0.55rem 0.95rem 0.6rem 1rem;
+    padding: 0.5rem 0.9rem 0.55rem 0.95rem;
     border-radius: 1.1rem;
     border: 1.5px solid color-mix(in srgb, var(--hero-accent) 72%, var(--line-strong));
     background: linear-gradient(150deg, color-mix(in srgb, var(--surface) 94%, transparent), color-mix(in srgb, var(--surface) 86%, var(--hero-accent) 7%));
@@ -1940,7 +1961,7 @@
   .robot-speech-tail {
     position: absolute;
     left: -7px;
-    bottom: 15px;
+    bottom: 17px;
     width: 12px;
     height: 12px;
     border-left: 1.5px solid color-mix(in srgb, var(--hero-accent) 72%, var(--line-strong));
@@ -2008,11 +2029,13 @@
     animation: bot-arrow 1.2s ease-in-out infinite;
   }
   .dark .robot-arrow { color: #1a1016; }
+  /* Phones + tablets: the robot leads the hero at the top of the page. */
+  @media (max-width: 1023px) {
+    .paper-stage { --robot-w: clamp(132px, 41vw, 180px); }
+  }
   @media (max-width: 640px) {
-    .hero-runway { height: clamp(304px, 88vw, 360px); }
-    .robot-patrol { animation-duration: 17s; }
-    .robot-art { width: clamp(182px, 52vw, 236px); }
-    .robot-speech { left: calc(100% - 12px); bottom: 55%; padding: 0.46rem 0.7rem 0.5rem 0.78rem; border-radius: 0.95rem; }
+    .hero-runway { --lane-pad: 10px; }
+    .robot-speech { margin-left: -5px; margin-top: 10px; padding: 0.46rem 0.7rem 0.5rem 0.78rem; border-radius: 0.95rem; }
     .robot-speech-tail { bottom: 14px; }
     .robot-bubble-title { font-size: 15px; }
     .robot-bubble-kicker { font-size: 8.5px; }
@@ -2027,7 +2050,7 @@
     pointer-events: none;
     background:
       radial-gradient(60% 90% at 12% 0%, color-mix(in srgb, var(--brand) 17%, transparent), transparent 60%),
-      radial-gradient(55% 85% at 92% 105%, color-mix(in srgb, var(--ember, #ea6a1c) 15%, transparent), transparent 60%);
+      radial-gradient(55% 85% at 92% 105%, color-mix(in srgb, var(--hero-accent-2) 15%, transparent), transparent 60%);
     animation: tint-pulse 7s ease-in-out infinite alternate;
   }
 
@@ -2052,12 +2075,12 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 1.5px solid color-mix(in srgb, var(--brand) 45%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--hero-accent) 45%, transparent);
     opacity: 0;
     animation: tunnel-zoom 6s linear infinite;
   }
   .tunnel3d span:nth-child(even) {
-    border-color: color-mix(in srgb, var(--ember, #ea6a1c) 45%, transparent);
+    border-color: color-mix(in srgb, var(--hero-accent-2) 45%, transparent);
   }
 
   /* Carousel ring of dots orbiting the coin. */
@@ -2124,11 +2147,58 @@
     pointer-events: none;
     background:
       radial-gradient(120% 40% at 50% 0%, color-mix(in srgb, var(--brand) 14%, transparent), transparent 70%),
-      radial-gradient(120% 34% at 50% 100%, color-mix(in srgb, var(--ember, #ea6a1c) 12%, transparent), transparent 70%);
+      radial-gradient(120% 34% at 50% 100%, color-mix(in srgb, var(--brand-2) 12%, transparent), transparent 70%);
   }
   .sidebar-scroll {
     overflow-y: auto;
     scrollbar-width: thin;
+  }
+
+  /* ═══════════════ About: Scout's interactive field guide ═══════════════ */
+
+  .about-guide .robot-art {
+    width: clamp(112px, 14vw, 150px);
+  }
+  .guide-bot-btn {
+    position: relative;
+    isolation: isolate;
+    transition: transform 0.32s var(--ease-spring), border-color 0.25s ease, background-color 0.25s ease;
+  }
+  .guide-bot-btn:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--brand) 55%, var(--line-strong));
+  }
+  .guide-bot-btn .robot-art {
+    filter: drop-shadow(0 18px 20px color-mix(in srgb, #1a1526 22%, transparent));
+  }
+  .dark .guide-bot-btn .robot-art {
+    filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55));
+  }
+  .guide-bot-halo {
+    position: absolute;
+    inset: 12% 8% 8%;
+    z-index: -1;
+    border-radius: 999px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--brand) 26%, transparent), transparent 70%);
+    filter: blur(18px);
+    opacity: 0.8;
+    animation: pulse-glow 5s ease-in-out infinite;
+  }
+  .guide-cards > li {
+    animation: cat-pop 0.5s var(--ease-out-expo) both;
+  }
+  .guide-cards > li:nth-child(1) { animation-delay: 0.03s; }
+  .guide-cards > li:nth-child(2) { animation-delay: 0.08s; }
+  .guide-cards > li:nth-child(3) { animation-delay: 0.13s; }
+  .guide-cards > li:nth-child(4) { animation-delay: 0.18s; }
+  .guide-cards > li:nth-child(5) { animation-delay: 0.23s; }
+
+  @media (max-width: 640px) {
+    .about-guide .robot-art { width: clamp(102px, 28vw, 126px); }
+    .glass-header {
+      -webkit-backdrop-filter: blur(18px) saturate(1.55);
+      backdrop-filter: blur(18px) saturate(1.55);
+    }
   }
 }
 
@@ -2139,8 +2209,8 @@
   50% { transform: perspective(1400px) rotateX(calc(1.6deg + var(--rx, 0deg))) rotateY(calc(3.5deg + var(--ry, 0deg))) translateY(-7px); }
 }
 @keyframes robot-patrol {
-  from { transform: translate3d(-470px, 0, 0); }
-  to { transform: translate3d(calc(100vw + 40px), 0, 0); }
+  from { transform: translate3d(calc(-50% - var(--patrol-distance, 24px)), 0, 0); }
+  to { transform: translate3d(calc(-50% + var(--patrol-distance, 24px)), 0, 0); }
 }
 @keyframes runway-dash {
   to { background-position-x: 30px; }

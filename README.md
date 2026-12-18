@@ -11,6 +11,14 @@ numbers, no accounts.
 
 Created in [T3 Code](https://t3.codes).
 
+## Screenshots
+
+| Home — light | Home — dark |
+| --- | --- |
+| ![RepoHunt home in light mode](assets/hero-light.jpg) | ![RepoHunt home in dark mode](assets/hero-dark.jpg) |
+| **Mobile hero — light** | **Scout's five-card guide** |
+| ![Mobile hero with Aegis fully visible](assets/hero-mobile-light.jpg) | ![Scout's field guide modal on the About page](assets/about-guide-light.jpg) |
+
 ---
 
 ## Quick start
@@ -58,32 +66,50 @@ possible anonymously). Add a token and the full sweep takes about 10 minutes.
 
 The whole visual language lives in `src/app/globals.css`.
 
-**Identity (v7)** — a warm-paper stage with ink type and exactly **one** accent
-pair: cobalt `#2f6bff` and ember `#e85d17` (plus crimson `#b9172e` for corner
-labels). Light theme is cream paper `#f5f0e6`; dark theme is near-black `#050505`.
-The accent is allowed in the hero, the brand word, and small highlights — never
-as a surface wash across two competing hues (that is what made an earlier
-category header look like splitting paint). Category colour still lives only on
-a card's own band.
+**Identity** — a lavender-paper stage in light mode (`#ececf7`) and a midnight
+navy stage in dark mode (`#0b0b1a`), with ink type and **two theme-aware accent
+pairs**. Light mode leans on the indigo/violet brand family (`#4a5cf0` →
+`#7c4dff`, built on `--brand` / `--brand-2`); dark mode swaps the hero pair to
+neon rose and copper (`#ff5f80` → `#f0a35e`). The same custom properties
+(`--hero-accent`, `--hero-accent-2`) drive the slogan frame, corner sparks,
+scribbles, coin aura, runway, mascot speech bubble and robot glow, so light mode
+never picks up a stray maroon and dark mode keeps its saturated glow. The
+cursor trail uses the same brand pair. Category colour still lives only on a
+card's own band or cover — never as a surface wash of two competing hues across
+a shared header.
 
-**The hero** (inspired by innerve.tech's layout, built from scratch — no copied
-assets): corner labels, ember scribbles that draw themselves forever, and a
-large slogan frame filling the centre. The frame breathes in 3D 24/7
-(`box-breathe`), carries a colour-trailed conic border, corner brackets,
-floating sparks and a sheen sweep; the headline is set in Anton (display) with
-per-letter entrances and a gradient-shifting serif italic for "better." Only
-the slogan is boxed — everything else sits on the paper.
+**The hero** — a compact two-column stage that fits a laptop viewport on
+arrival. Left: live badge, glass slogan frame, plain-English intro, GET search
+form and CTAs. Right: a compact glass tube holding the 3D GitHub coin above the
+**Aegis** humanoid mech mascot, which paces gently left ⇄ right inside a bounded
+runway with its "Hunt your repo" speech bubble. On phones the coin tube is
+hidden and the mascot leads directly under the header, so the whole robot and
+bubble are inside the first viewport on load.
 
-**The GitHub mark is a spinning 3D coin**: front and back faces on
-`preserve-3d`, rotating a full turn every 11s, bobbing, with a specular sheen,
-a pulsing halo and a ground shadow that counter-scales. There are deliberately
-**no orbit rings** — they read as a solar system. The mark uses the MIT-licensed
-Octicons path and identifies GitHub content; the footer states RepoHunt is not
-affiliated with GitHub.
+**The slogan frame** (`box-breathe`) is the only boxed element: a colour-trailed
+conic border (`--beam-angle`) with corner brackets, floating sparks, a sheen
+sweep, and gradient-panned serif italic for "better." The headline is set in
+Anton with per-letter entrances and pressure tracking.
 
-**Diagonal tapes** (`.tape-rot-a/b`) sweep across the hero stage — ink and ember
-marquees running in opposite directions, 24/7 — above a dark band that holds the
-field-guide note, the four big readouts and the explore link.
+**Aegis** is an SVG humanoid mech (head/visor, arc reactor core, pauldrons,
+arms, legs, crest/ear lights, sparks) drawn from `--rb-*` custom properties.
+Light mode glows indigo; dark mode glows neon rose. Every part has an idle
+animation (bob, wave, swing, step, core pulse, blink, orb, spark) and the whole
+group paces inside a bounded `robot-patrol` lane (`alternate`, ± a small
+distance from the centre) so it is never half cut off at a viewport edge.
+`prefers-reduced-motion` is deliberately *not* used to hide it.
+
+**Hero backdrop** — a Three.js domain-warped FBM shader
+([hero-shader.tsx](/D:/repohunt/src/components/hero-shader.tsx)) with separate
+palettes: soft indigo-to-lavender clouds on light paper, deep violet-to-rose
+glow on the dark stage. It caps pixel ratio, pauses off-screen, and stops when
+motion is paused.
+
+**The GitHub mark is a spinning 3D coin** — front and back faces on
+`preserve-3d`, rotating a full turn every 12s inside the glass tube with tunnel
+rings, an orbiting ring of accent dots, a colour-flow aura and a counter-scaled
+ground shadow. The mark uses the MIT-licensed Octicons path and identifies
+GitHub content; the footer states RepoHunt is not affiliated with GitHub.
 
 **Category boxes** (`.cat-box`) carry sliding diagonal pattern art and a large
 ghost index number on hover. Filled boxes are solid and tinted; boxes whose
@@ -103,26 +129,44 @@ Compact category tiles use `.tile-cat` (one clean wash per category) — do not
 stack glows or gradients of two different colours on the same surface, that is
 what made the old category header look like splitting paint.
 
+**Global search** — the header search opens a portalled command dialog (`Ctrl+K`,
+`⌘K` or `/`). It mounts on `<body>` so the glass header's `backdrop-filter`
+cannot trap its fixed overlay, locks page scroll, focuses the input, closes on
+`Esc`, backdrop click or a visible 40px **X** button, and returns focus to the
+trigger. Results come from the local read-only API.
+
+**Scout's field guide (About)** — the Aegis mascot in the About page's guide card
+is a real button: clicking it (or "Explain RepoHunt") opens an accessible
+five-card modal covering beginner-friendly discovery, needing no Git/GitHub
+prior knowledge, one-tap copy/download, the kinds of repositories indexed, and
+checking licence and facts before trusting a project. The modal closes with the
+**X**, the Close button, `Esc`, or a backdrop click, and returns focus to the
+trigger.
+
 **Motion toolbox.** One delegated pointer/scroll listener
 ([spotlight-tracker.tsx](/D:/repohunt/src/components/spotlight-tracker.tsx))
 writes `--x/--y` (wash follows the cursor), `--rx/--ry` (≤2.6° tilt on cards,
 ≤1.6° on the plaque), `--sy` (scroll position for `.parallax-far/mid/near`), the
-cursor light, and magnetic pull on `[data-magnetic]` elements. Smooth scrolling
-and scroll-triggered motion come from
+cursor light, the cursor trail and magnetic pull on `[data-magnetic]` elements.
+Smooth scrolling and scroll-triggered motion come from
 [smooth-scroll.tsx](/D:/repohunt/src/components/smooth-scroll.tsx) — Lenis driven
 by GSAP's ticker, ScrollTrigger reveals (`data-reveal`, `data-reveal-group`,
 `data-parallax`), deferred until window load so GSAP never writes styles into a
-still-hydrating tree. The hero backdrop is a Three.js domain-warp shader
-([hero-shader.tsx](/D:/repohunt/src/components/hero-shader.tsx)); an ASCII
-preloader ([ascii-preloader.tsx](/D:/repohunt/src/components/ascii-preloader.tsx))
-plays once on first load. A **kinetic route loader**
-([route-bar.tsx](/D:/repohunt/src/components/route-bar.tsx)) starts on internal
-link clicks (capture phase, since the App Router exposes no global start event)
-and finishes when the pathname changes, with an 8s safety timer so it can never
-stick. Tooltips are CSS-only via `data-tip` + `.tip`, so no `title` attribute is
-needed (which would double up).
+still-hydrating tree. An ASCII preloader
+([ascii-preloader.tsx](/D:/repohunt/src/components/ascii-preloader.tsx)) plays
+once on first load for under a second and never blocks content. A **kinetic
+route loader** ([route-bar.tsx](/D:/repohunt/src/components/route-bar.tsx))
+starts on internal link clicks (capture phase, since the App Router exposes no
+global start event) and finishes when the pathname changes, with an 8s safety
+timer so it can never stick. Tooltips are CSS-only via `data-tip` + `.tip`, so no
+`title` attribute is needed (which would double up).
 
-Everything is disabled under `prefers-reduced-motion: reduce`.
+**Motion is ON by default** — including when the OS reports
+`prefers-reduced-motion: reduce`, so the site always shows its signature
+animations. The header motion toggle sets `.motion-off` on `<html>`, persists in
+`localStorage["repohunt:motion"]`, pauses every CSS animation and JS motion
+layer, and reveals anything GSAP was holding back (content stays visible).
+Motion-gated scripts check `useMotionOn()` from `src/lib/motion.ts`.
 
 Two rules that must hold — both were real bugs once:
 

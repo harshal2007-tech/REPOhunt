@@ -4,7 +4,6 @@ import {
   MousePointerClick, ShieldCheck, Sparkles, Star,
 } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
-import { Beams, LiveTape } from "@/components/decor";
 import { FreshnessBadge } from "@/components/freshness";
 import { RepoGrid } from "@/components/repo-card";
 import { HeroShader } from "@/components/hero-shader";
@@ -22,10 +21,10 @@ export const dynamic = "force-dynamic";
 function Scribbles() {
   return (
     <svg className="scribble pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden>
-      <path d="M-40 230C90 130 230 300 360 210S560 70 640 170S570 360 470 310S510 120 700 110S980 270 1090 170S1300 50 1480 150" pathLength={1} stroke="var(--maroon)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".3" />
-      <path d="M-60 640C70 540 190 720 310 610S430 430 570 480S610 650 510 610S460 470 640 430" pathLength={1} stroke="var(--maroon)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".24" />
-      <path d="M1500 540C1380 620 1260 460 1160 540S1000 720 900 610S960 430 1090 460S1230 610 1310 390S1420 270 1500 310" pathLength={1} stroke="#b9172e" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".22" />
-      <path d="M760 -30C820 50 700 110 770 180S940 210 920 120S820 60 860 -30" pathLength={1} stroke="var(--maroon)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".28" />
+      <path d="M-40 230C90 130 230 300 360 210S560 70 640 170S570 360 470 310S510 120 700 110S980 270 1090 170S1300 50 1480 150" pathLength={1} stroke="var(--hero-accent)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".26" />
+      <path d="M-60 640C70 540 190 720 310 610S430 430 570 480S610 650 510 610S460 470 640 430" pathLength={1} stroke="var(--hero-accent-2)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".2" />
+      <path d="M1500 540C1380 620 1260 460 1160 540S1000 720 900 610S960 430 1090 460S1230 610 1310 390S1420 270 1500 310" pathLength={1} stroke="var(--hero-accent)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".2" />
+      <path d="M760 -30C820 50 700 110 770 180S940 210 920 120S820 60 860 -30" pathLength={1} stroke="var(--hero-accent-2)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".24" />
     </svg>
   );
 }
@@ -56,7 +55,7 @@ function Hero({ repoCount }: { repoCount: number }) {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
         {/* ── Calculated two-column stage ── */}
-        <div className="mt-5 grid items-center gap-14 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-8">
+        <div className="mt-4 grid items-center gap-4 sm:gap-6 lg:mt-5 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-10">
           {/* LEFT: badge, slogan glass box, copy, search (mascot), CTAs */}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -72,7 +71,7 @@ function Hero({ repoCount }: { repoCount: number }) {
               </Link>
             </div>
 
-            <div className="slogan-box mt-4 w-full max-w-xl px-6 py-5 text-left sm:px-8 sm:py-5">
+            <div className="slogan-box mt-3 w-full max-w-xl px-5 py-4 text-left sm:px-8 sm:py-5">
               <span className="corner" aria-hidden />
               <span className="corner" aria-hidden />
               <span className="corner" aria-hidden />
@@ -81,11 +80,11 @@ function Hero({ repoCount }: { repoCount: number }) {
               <span className="spark" style={{ left: "10%", top: "16%" }} aria-hidden />
               <span className="spark alt" style={{ right: "12%", top: "26%" }} aria-hidden />
               <span className="spark" style={{ left: "18%", bottom: "14%", animationDelay: "-1.5s" }} aria-hidden />
-              <div className="relative mb-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.24em]">
+              <div className="relative mb-3 flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.14em] sm:mb-4 sm:text-[10px] sm:tracking-[0.24em]">
                 <span className="text-brand-2" style={{ color: "var(--hero-accent-2)" }}>RepoHunt index</span>
                 <span className="text-muted">37 categories · live</span>
               </div>
-              <h1 className="font-display relative text-[clamp(48px,6.4vw,78px)] uppercase leading-[0.94] tracking-[0.005em]">
+              <h1 className="font-display relative text-[clamp(44px,5.6vw,68px)] uppercase leading-[0.94] tracking-[0.005em]">
                 <span className="sr-only">Find best. Build better. </span>
                 <span aria-hidden>
                   <Letters text="FIND BEST." base={0.15} />
@@ -98,17 +97,17 @@ function Hero({ repoCount }: { repoCount: number }) {
               </h1>
             </div>
 
-            <p className="mt-4 max-w-xl text-sm leading-6 text-fg-2 text-pretty sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-5 text-fg-2 text-pretty sm:mt-4 sm:text-base sm:leading-6">
               Every area of GitHub sorted into {CATEGORIES.length} plain-English categories — frontend, backend, databases, deployment, security, AI tools and
               more — so you can find the right repository without knowing what to search for.
             </p>
 
             {/* Search bar */}
-            <div className="mt-4 max-w-xl">
+            <div className="mt-3 max-w-xl sm:mt-4">
               <HeroSearch />
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="mt-3 flex flex-wrap items-center gap-3 sm:mt-4">
               <Link href="/explore" data-magnetic className="btn-primary press group inline-flex h-11 items-center gap-2 rounded-xl px-6 text-sm font-semibold">
                 <span className="flex items-center gap-2">
                   Explore the index
@@ -122,62 +121,68 @@ function Hero({ repoCount }: { repoCount: number }) {
             </div>
           </div>
 
-          {/* RIGHT: glass tube with the 3D GitHub coin */}
-          <div className="relative order-first lg:order-none">
-            <div
-              className="glass-tube relative mx-auto grid aspect-square w-[min(380px,84vw)] place-items-center rounded-full"
-              style={{ ["--mark-size" as string]: "min(252px, 62vw)" }}
-            >
-              <div className="tunnel3d" aria-hidden>
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <span key={i} style={{ animationDelay: `${i * -1.2}s` }} />
-                ))}
-              </div>
-              <div className="ring-carousel" aria-hidden>
-                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                  <span
-                    key={i}
-                    className="ring-dot"
-                    style={{
-                      transform: `rotate(${i * 45}deg) translateY(calc(var(--mark-size) * -0.72))`,
-                      background: i % 2 ? "var(--ember)" : "var(--brand)",
-                      color: i % 2 ? "var(--ember)" : "var(--brand)",
-                    }}
-                  />
-                ))}
-              </div>
-              <div className="coin-float relative z-10">
-                <span className="coin-aura" aria-hidden />
-                <div className="coin" style={{ ["--mark-size" as string]: "min(252px, 62vw)" }}>
-                  <div className="coin-face front">
-                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-                      <path d={GITHUB_PATH} />
-                    </svg>
+          {/* RIGHT: Aegis mascot runway + compact GitHub coin (desktop only).
+              On phones the runway leads the hero so the robot is fully visible
+              the moment the page opens. */}
+          <div className="relative order-first min-w-0 lg:order-none">
+            <div className="hero-visual mx-auto flex w-full max-w-[26rem] flex-col items-center gap-4 sm:gap-5 lg:max-w-none">
+              <div className="hidden w-full justify-center lg:flex">
+                <div className="w-[min(238px,100%)]">
+                  <div
+                    className="glass-tube relative mx-auto grid aspect-square w-full place-items-center rounded-full"
+                    style={{ ["--mark-size" as string]: "min(150px,42vw)" }}
+                  >
+                    <div className="tunnel3d" aria-hidden>
+                      {[0, 1, 2, 3, 4].map((i) => (
+                        <span key={i} style={{ animationDelay: `${i * -1.2}s` }} />
+                      ))}
+                    </div>
+                    <div className="ring-carousel" aria-hidden>
+                      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                        <span
+                          key={i}
+                          className="ring-dot"
+                          style={{
+                            transform: `rotate(${i * 45}deg) translateY(calc(var(--mark-size) * -0.72))`,
+                            background: i % 2 ? "var(--hero-accent-2)" : "var(--hero-accent)",
+                            color: i % 2 ? "var(--hero-accent-2)" : "var(--hero-accent)",
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <div className="coin-float relative z-10">
+                      <span className="coin-aura" aria-hidden />
+                      <div className="coin" style={{ ["--mark-size" as string]: "min(150px,42vw)" }}>
+                        <div className="coin-face front">
+                          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+                            <path d={GITHUB_PATH} />
+                          </svg>
+                        </div>
+                        <div className="coin-face back">
+                          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+                            <path d={GITHUB_PATH} />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                    <span className="float-chip hidden sm:inline-flex" style={{ left: "-4%", top: "10%" }}>
+                      <span className="size-1.5 rounded-full" style={{ background: "var(--hero-accent)" }} aria-hidden />
+                      Ranked live
+                    </span>
+                    <span className="float-chip hidden sm:inline-flex" style={{ right: "-2%", bottom: "8%", animationDelay: "-3.5s" }}>
+                      <span className="size-1.5 rounded-full" style={{ background: "var(--hero-accent-2)" }} aria-hidden />
+                      Sorted for you
+                    </span>
                   </div>
-                  <div className="coin-face back">
-                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-                      <path d={GITHUB_PATH} />
-                    </svg>
-                  </div>
+                  <div className="coin-shadow mx-auto mt-4 w-[46%]" aria-hidden />
                 </div>
               </div>
-              <span className="float-chip hidden sm:inline-flex" style={{ left: "-4%", top: "10%" }}>
-                <span className="size-1.5 rounded-full" style={{ background: "var(--hero-accent)" }} aria-hidden />
-                Ranked live
-              </span>
-              <span className="float-chip hidden sm:inline-flex" style={{ right: "-2%", bottom: "8%", animationDelay: "-3.5s" }}>
-                <span className="size-1.5 rounded-full" style={{ background: "var(--hero-accent-2)" }} aria-hidden />
-                Sorted for you
-              </span>
+
+              <ScoutPatrol />
             </div>
-            <div className="coin-shadow mx-auto mt-5 w-[46%]" aria-hidden />
           </div>
         </div>
       </div>
-
-      {/* ── Full-body Scout patrol: walks the whole hero runway left → right,
-            carrying its animated "Hunt your repo" speech bubble. ── */}
-      <ScoutPatrol />
     </section>
   );
 }
@@ -188,8 +193,8 @@ function Hero({ repoCount }: { repoCount: number }) {
 function MiniBot() {
   return (
     <svg width="26" height="26" viewBox="0 0 84 84" aria-hidden>
-      <line x1="42" y1="22" x2="42" y2="12" stroke="var(--maroon)" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="42" cy="9" r="5" fill="var(--maroon)" />
+      <line x1="42" y1="22" x2="42" y2="12" stroke="var(--brand)" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="42" cy="9" r="5" fill="var(--brand)" />
       <rect x="7" y="37" width="8" height="15" rx="3.5" fill="var(--fg)" />
       <rect x="69" y="37" width="8" height="15" rx="3.5" fill="var(--fg)" />
       <rect x="14" y="21" width="56" height="46" rx="14" fill="var(--fg)" stroke="var(--brand)" strokeWidth="2" />

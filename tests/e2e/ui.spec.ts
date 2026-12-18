@@ -71,7 +71,7 @@ test.describe("dashboard", () => {
     await expect(page.getByText(/Results for/)).toBeVisible();
   });
 
-  test("full-body Scout mascot patrols left → right with its hunt bubble", async ({ page }) => {
+  test("full-body Aegis mascot stays fully visible inside its bounded runway", async ({ page }) => {
     await page.goto("/");
     const patrol = page.locator(".robot-patrol");
     await expect(patrol).toBeAttached();
@@ -103,11 +103,24 @@ test.describe("dashboard", () => {
     });
     expect(anim.name).toBe("robot-patrol");
     expect(anim.state).toBe("running");
-    // rolls continuously toward the right
+
+    // Bounded pacing: the whole robot + speech bubble never leaves the runway and
+    // stays fully inside the first viewport (never half cut off at an edge).
+    const runway = (await page.locator(".hero-runway").boundingBox())!;
+    const vh = page.viewportSize()!.height;
+    for (let i = 0; i < 4; i++) {
+      const p = (await patrol.boundingBox())!;
+      expect(p.x).toBeGreaterThanOrEqual(runway.x - 1);
+      expect(p.x + p.width).toBeLessThanOrEqual(runway.x + runway.width + 1);
+      expect(p.y).toBeGreaterThanOrEqual(runway.y - 1);
+      expect(p.y + p.height).toBeLessThanOrEqual(Math.min(runway.y + runway.height, vh) + 1);
+      await page.waitForTimeout(300);
+    }
+    // It keeps moving inside the lane (alternates direction, so compare |Δx|).
     const x1 = (await patrol.boundingBox())!.x;
     await page.waitForTimeout(500);
     const x2 = (await patrol.boundingBox())!.x;
-    expect(x2, "patrol moves left → right").toBeGreaterThan(x1);
+    expect(Math.abs(x2 - x1), "patrol keeps moving inside its runway").toBeGreaterThan(0.5);
   });
 
   test("hero animations run: slogan box, GitHub coin, bubble and arrow", async ({ page }) => {
@@ -333,6 +346,35 @@ test.describe("theme and motion", () => {
     expect(await page.evaluate(() => localStorage.getItem("repohunt:theme"))).toBe(wasDark ? "light" : "dark");
   });
 
+  test("hero accent pair and scribbles follow the light and dark themes", async ({ page }) => {
+    await page.goto("/");
+    const read = () =>
+      page.evaluate(() => {
+        const stage = document.querySelector(".paper-stage")!;
+        const path = document.querySelector(".scribble path")!;
+        return {
+          accent: getComputedStyle(stage).getPropertyValue("--hero-accent").trim(),
+          accent2: getComputedStyle(stage).getPropertyValue("--hero-accent-2").trim(),
+          stroke: getComputedStyle(path).stroke.replace(/\s+/g, ""),
+          dark: document.documentElement.classList.contains("dark"),
+        };
+      });
+
+    if ((await read()).dark) await page.getByRole("button", { name: /switch to light theme/i }).click();
+    const light = await read();
+    expect(light.dark).toBe(false);
+    expect(light.accent).toBe("#4a5cf0");
+    expect(light.accent2).toBe("#7c4dff");
+    expect(light.stroke).toBe("rgb(74,92,240)");
+
+    await page.getByRole("button", { name: /switch to dark theme/i }).click();
+    await expect.poll(async () => (await read()).dark).toBe(true);
+    const dark = await read();
+    expect(dark.accent).toBe("#ff5f80");
+    expect(dark.accent2).toBe("#f0a35e");
+    expect(dark.stroke).toBe("rgb(255,95,128)");
+  });
+
   test("OS reduced-motion does not blank the site or stop its animations", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
@@ -431,6 +473,105 @@ test.describe("mobile", () => {
     const box = (await card.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(391);
+  });
+
+  test("Aegis leads the hero fully inside the first mobile viewport", async ({ page }) => {
+    await page.goto("/");
+    const art = page.locator(".robot-art");
+    await expect(art).toBeVisible();
+    const box = (await art.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    // The desktop coin tube is hidden on phones, and the mascot sits above the headline.
+    await expect(page.locator(".glass-tube")).toBeHidden();
+    const slogan = (await page.locator(".slogan-box").boundingBox())!;
+    expect(box.y + box.height).toBeLessThan(slogan.y);
+    // The speech bubble is inside the viewport too.
+    const speech = (await page.locator(".robot-speech").boundingBox())!;
+    expect(speech.x).toBeGreaterThanOrEqual(0);
+    expect(speech.x + speech.width).toBeLessThanOrEqual(390);
+  });
+
+  test("search dialog is on-screen and has a visible close button", async ({ page }) => {
+    await page.goto("/");
+    const trigger = page.locator('button[aria-label="Search repositories"]').first();
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Search repositories" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("combobox")).toBeFocused();
+
+    const box = (await dialog.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+
+    const close = dialog.getByRole("button", { name: "Close search" });
+    await expect(close).toBeVisible();
+    const cb = (await close.boundingBox())!;
+    expect(cb.width).toBeGreaterThanOrEqual(36);
+    expect(cb.height).toBeGreaterThanOrEqual(36);
+    expect(cb.x + cb.width).toBeLessThanOrEqual(390);
+
+    await close.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test("Scout guide opens on mobile with all cards and a visible close button", async ({ page }) => {
+    await page.goto("/about");
+    await page.getByRole("button", { name: "Ask Scout how RepoHunt works" }).click();
+    const dialog = page.getByRole("dialog", { name: /how repoHunt helps you ship/i });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".guide-cards > li")).toHaveCount(5);
+    await page.waitForTimeout(600); // let the fade-up entrance settle
+    const box = (await dialog.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    expect(box.y + box.height).toBeLessThanOrEqual(845); // ±1px subpixel tolerance
+    await dialog.getByRole("button", { name: "Close guide" }).click();
+    await expect(dialog).toHaveCount(0);
+  });
+});
+
+test.describe("about scout guide", () => {
+  test("Scout mascot explains RepoHunt in five cards and closes by X, Esc and backdrop", async ({ page }) => {
+    await page.goto("/about");
+    const trigger = page.getByRole("button", { name: "Ask Scout how RepoHunt works" });
+    await expect(trigger.locator("svg.robot-art")).toBeVisible();
+    await trigger.click();
+
+    const dialog = page.getByRole("dialog", { name: /how repoHunt helps you ship/i });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".guide-cards > li")).toHaveCount(5);
+    for (const topic of [
+      /Find repositories without the guesswork/i,
+      /No Git or GitHub experience needed/i,
+      /Copy or download in one tap/i,
+      /Every kind of repository/i,
+      /Check the facts before you trust/i,
+    ]) {
+      await expect(dialog).toContainText(topic);
+    }
+
+    const closeBtn = dialog.getByRole("button", { name: "Close guide" });
+    await expect(closeBtn).toBeVisible();
+    await closeBtn.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await page.mouse.click(4, 4);
+    await expect(dialog).toHaveCount(0);
   });
 });
 

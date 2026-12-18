@@ -40,27 +40,37 @@ test.describe("dashboard", () => {
     await expect(page.getByText(/\d[\d,]* repositories/).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /Find your category/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /directory/i }).first()).toBeVisible();
-    // The hero pairs Aegis with the moving GitHub coin and voiceless bubble tail.
-    await expect(page.locator(".hero-say-tail")).toBeAttached();
+    // The slogan card holds Aegis on its own runway; the spinning GitHub coin leads the orbit stage.
+    await expect(page.locator(".hero-say-tail")).toHaveCount(0);
+    await expect(say.locator(".robot-art")).toBeVisible();
+    await expect(say.locator(".hero-runway .robot-patrol")).toBeAttached();
     await expect(page.locator(".bot-voice span")).toHaveCount(3);
-    await expect(page.locator(".hero-scene .robot-art")).toBeVisible();
+    await expect(page.locator(".hero-scene .robot-art")).toHaveCount(0);
     await expect(page.locator(".hero-scene .hero-coin .coin")).toBeVisible();
   });
 
-  test("dashboard keeps the trimmed tour without Most starred or Rising stars", async ({ page }) => {
+  test("hero badge row sits clearly below the sticky header, never touching it", async ({ page }) => {
+    await page.goto("/");
+    const header = (await page.locator(".glass-header").boundingBox())!;
+    const badges = (await page.locator(".hero-badges").boundingBox())!;
+    expect(badges.y - (header.y + header.height)).toBeGreaterThanOrEqual(12);
+  });
+
+  test("dashboard keeps Trending and Beginner-friendly picks without Recently updated, Most starred or Rising stars", async ({ page }) => {
     await page.goto("/");
     const main = page.locator("main");
     await expect(main.getByRole("heading", { name: "Trending repositories" })).toBeVisible();
-    await expect(main.getByRole("heading", { name: "Recently updated" })).toBeVisible();
     await expect(main.getByRole("heading", { name: "Beginner-friendly picks" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Recently updated" })).toHaveCount(0);
     await expect(main.getByRole("heading", { name: /Most starred/i })).toHaveCount(0);
     await expect(main.getByRole("heading", { name: /Rising stars/i })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: /Recently updated/i })).toHaveCount(0);
     await expect(main.getByRole("link", { name: /Most starred/i })).toHaveCount(0);
     await expect(main.getByRole("link", { name: /Rising stars/i })).toHaveCount(0);
-    // Trending stays "Trending repositories" with only the three live tabs.
+    // Trending stays "Trending repositories" with only the two live tabs.
     const tabs = main.locator(".tab-liquid a");
-    await expect(tabs).toHaveCount(3);
-    await expect(tabs).toContainText(["Trending", "Recently updated", "Beginner friendly"]);
+    await expect(tabs).toHaveCount(2);
+    await expect(tabs).toContainText(["Trending", "Beginner friendly"]);
   });
 
   test("About is trimmed to four info cards and four beginner-first FAQs", async ({ page }) => {
@@ -149,6 +159,15 @@ test.describe("dashboard", () => {
     });
     expect(anim.name).toBe("robot-patrol");
     expect(anim.state).toBe("running");
+
+    // Aegis lives inside the slogan card, not out in the coin column.
+    const card = (await page.locator(".hero-say").boundingBox())!;
+    const robotBox = (await page.locator(".hero-say .robot-art").boundingBox())!;
+    expect(robotBox.x).toBeGreaterThanOrEqual(card.x);
+    expect(robotBox.x + robotBox.width).toBeLessThanOrEqual(card.x + card.width);
+    expect(robotBox.y).toBeGreaterThanOrEqual(card.y);
+    expect(robotBox.y + robotBox.height).toBeLessThanOrEqual(card.y + card.height);
+    await expect(page.locator(".hero-scene .robot-art")).toHaveCount(0);
 
     // Bounded pacing: the whole robot + speech bubble never leaves the runway and
     // stays fully inside the first viewport (never half cut off at an edge).
@@ -547,40 +566,74 @@ test.describe("mobile", () => {
     expect(box.x + box.width).toBeLessThanOrEqual(391);
   });
 
-  test("Aegis, coin and speech bubble lead the first mobile viewport", async ({ page }) => {
+  test("Aegis sits inside the slogan card and the coin leads the first mobile viewport", async ({ page }) => {
     await page.goto("/");
-    const art = page.locator(".robot-art");
-    await expect(art).toBeVisible();
-    const box = (await art.boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.y + box.height).toBeLessThanOrEqual(844);
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(390);
-    // The old desktop coin tube is gone; the coin shares the compact stage with Aegis.
-    await expect(page.locator(".glass-tube")).toHaveCount(0);
-    const coin = (await page.locator(".hero-coin .coin").boundingBox())!;
-    expect(coin.x).toBeGreaterThanOrEqual(0);
-    expect(coin.x + coin.width).toBeLessThanOrEqual(390);
-    expect(coin.y + coin.height).toBeLessThanOrEqual(844);
-    // Aegis leads: the mascot and coin stage sit above the headline bubble.
-    const slogan = (await page.locator(".slogan-box").boundingBox())!;
-    expect(box.y + box.height).toBeLessThan(slogan.y);
-    const scene = (await page.locator(".hero-scene").boundingBox())!;
-    // The breathing bubble can lift a few px above its layout box; Aegis still clears it by more.
-    expect(scene.y + scene.height).toBeLessThanOrEqual(slogan.y + 10);
-    // The bubble, its breath marks, search and CTAs are inside the viewport too.
+    const badges = (await page.locator(".hero-badges").boundingBox())!;
+    const header = (await page.locator(".glass-header").boundingBox())!;
+    // Badges sit below the sticky header pill with real breathing room.
+    expect(badges.y - (header.y + header.height)).toBeGreaterThanOrEqual(10);
+
+    // Aegis lives inside the slogan card on its own bounded runway.
     const speech = (await page.locator(".hero-say").boundingBox())!;
     expect(speech.x).toBeGreaterThanOrEqual(0);
     expect(speech.x + speech.width).toBeLessThanOrEqual(390);
+    const art = page.locator(".hero-say .robot-art");
+    await expect(art).toBeVisible();
+    for (let i = 0; i < 3; i++) {
+      const box = (await art.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x).toBeGreaterThanOrEqual(speech.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(speech.x + speech.width);
+      expect(box.y).toBeGreaterThanOrEqual(speech.y - 4);
+      expect(box.y + box.height).toBeLessThanOrEqual(speech.y + speech.height + 8);
+      await page.waitForTimeout(250);
+    }
     await expect(page.locator(".hero-say")).toContainText("HUNT");
     await expect(page.locator(".hero-say")).toContainText("Repo");
     await expect(page.locator(".bot-voice span")).toHaveCount(3);
+
+    // The old desktop coin tube is gone; the enlarged coin leads the compact orbit stage above the card.
+    await expect(page.locator(".glass-tube")).toHaveCount(0);
+    const coinStage = (await page.locator(".hero-coin").boundingBox())!;
+    expect(coinStage.x).toBeGreaterThanOrEqual(0);
+    expect(coinStage.x + coinStage.width).toBeLessThanOrEqual(390);
+    expect(coinStage.y + coinStage.height).toBeLessThanOrEqual(844);
+    const coinSize = await page.locator(".hero-coin .coin").evaluate((el) => (el as HTMLElement).offsetWidth);
+    expect(coinSize).toBeGreaterThanOrEqual(88);
+    const scene = (await page.locator(".hero-scene").boundingBox())!;
+    expect(scene.y + scene.height).toBeLessThanOrEqual(speech.y + 10);
     await expect(page.locator('form[role="search"]')).toBeVisible();
     await expect(page.locator(".hero-copy a.btn-primary")).toBeVisible();
+
     // The whole hero copy, freshness line included, clears the fixed bottom dock on load.
     const dock = (await page.getByRole("navigation", { name: "Main" }).last().boundingBox())!;
     const copy = (await page.locator(".hero-copy").boundingBox())!;
     expect(copy.y + copy.height).toBeLessThanOrEqual(dock.y);
+  });
+
+  test("small 360x800 phone still fits the hero above the dock without sideways scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/");
+    const dock = (await page.getByRole("navigation", { name: "Main" }).last().boundingBox())!;
+    const copy = (await page.locator(".hero-copy").boundingBox())!;
+    expect(copy.y + copy.height).toBeLessThanOrEqual(dock.y - 8);
+    const header = (await page.locator(".glass-header").boundingBox())!;
+    const badges = (await page.locator(".hero-badges").boundingBox())!;
+    expect(badges.y - (header.y + header.height)).toBeGreaterThanOrEqual(10);
+    const speech = (await page.locator(".hero-say").boundingBox())!;
+    expect(speech.x).toBeGreaterThanOrEqual(0);
+    expect(speech.x + speech.width).toBeLessThanOrEqual(360);
+    const art = (await page.locator(".hero-say .robot-art").boundingBox())!;
+    expect(art.x).toBeGreaterThanOrEqual(speech.x);
+    expect(art.x + art.width).toBeLessThanOrEqual(speech.x + speech.width);
+    // On a narrow phone the header brand collapses to its mark and every control stays inside the pill.
+    const brand = (await page.locator(".glass-header a").first().boundingBox())!;
+    const searchBtn = (await page.locator('.glass-header button[aria-label="Search repositories"]').boundingBox())!;
+    const menuBtn = (await page.getByRole("button", { name: "Open menu" }).boundingBox())!;
+    expect(brand.x + brand.width).toBeLessThanOrEqual(searchBtn.x - 8);
+    expect(menuBtn.x + menuBtn.width).toBeLessThanOrEqual(header.x + header.width - 12);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 
   test("search dialog is on-screen and has a visible close button", async ({ page }) => {

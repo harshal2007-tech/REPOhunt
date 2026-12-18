@@ -137,7 +137,7 @@ export function CommandSearch() {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="chip press inline-flex h-9 items-center gap-2 whitespace-nowrap px-3.5 text-sm sm:w-52 lg:w-60"
+        className="chip press inline-flex h-9 items-center gap-2 whitespace-nowrap px-3 text-sm sm:w-52 sm:px-3.5 lg:w-60"
         aria-label="Search repositories"
       >
         <Search className="size-3.5 shrink-0 text-accent" aria-hidden />

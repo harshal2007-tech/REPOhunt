@@ -404,9 +404,9 @@ export function ScoutRobot({ className = "" }: { className?: string }) {
 
 /**
  * Hero mascot stage: Aegis paces gently left ⇄ right inside its own bounded
- * runway, voicing the hero headline (the speech bubble itself is the headline
- * panel beside it). Positioning lives in CSS (`.hero-scene`) so the same stage
- * works as a compact top row on phones and the right column on desktop.
+ * runway on the right side of the slogan card, voicing the headline with arcs
+ * that point left toward the words. Positioning lives in CSS (`.hero-say` /
+ * `.hero-say-bot`) so the patrol distance stays inside the card at every size.
  * Purely decorative and pointer-transparent.
  */
 export function ScoutPatrol() {

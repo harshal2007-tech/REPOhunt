@@ -164,9 +164,10 @@ export function SiteHeader({ counts = {} }: { counts?: Record<string, number> })
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <Logo />
+          {/* On narrow phones the wordmark yields to the controls so nothing clips. */}
+          <Logo wordmarkClassName="max-[389px]:hidden" />
 
-          <nav aria-label="Main" className="ml-2 hidden items-center gap-0.5 md:flex">
+          <nav aria-label="Main" className="ml-2 hidden items-center gap-0.5 xl:flex">
             {NAV.slice(0, 2).map((n) => (
               <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} data-sound-hover className="nav-pill press px-3 py-2 text-[13px]">
                 {n.label}
@@ -193,14 +194,14 @@ export function SiteHeader({ counts = {} }: { counts?: Record<string, number> })
             ))}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <CommandSearch />
             <MotionToggle />
             <SoundToggle />
             <ThemeToggle />
             <button
               type="button"
-              className="icon-btn press size-9 md:hidden"
+              className="icon-btn press size-9 xl:hidden"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="mobile-nav"
@@ -215,7 +216,7 @@ export function SiteHeader({ counts = {} }: { counts?: Record<string, number> })
         {mega && (
           <div
             id="category-menu"
-            className="absolute inset-x-0 top-full mt-2 hidden border-b border-line bg-bg md:block"
+            className="absolute inset-x-0 top-full mt-2 hidden border-b border-line bg-bg xl:block"
             onMouseEnter={openMega}
             onMouseLeave={closeMega}
           >
@@ -227,7 +228,7 @@ export function SiteHeader({ counts = {} }: { counts?: Record<string, number> })
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="mx-0 mt-2 max-h-[80vh] overflow-y-auto rounded-2xl border border-line bg-surface/80 px-4 py-3 shadow-[0_24px_50px_-28px_rgba(0,0,0,0.7)] backdrop-blur-2xl md:hidden">
+        <nav id="mobile-nav" aria-label="Main" className="mx-0 mt-2 max-h-[80vh] overflow-y-auto rounded-2xl border border-line bg-surface/80 px-4 py-3 shadow-[0_24px_50px_-28px_rgba(0,0,0,0.7)] backdrop-blur-2xl xl:hidden">
           {NAV.slice(0, 2).map((n) => (
             <Link
               key={n.href}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowRight, Bookmark, Clock, Database as DatabaseIcon, Flame, GraduationCap,
+  ArrowRight, Bookmark, Database as DatabaseIcon, Flame, GraduationCap,
   MousePointerClick, ShieldCheck,
 } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
@@ -83,14 +83,15 @@ function HeroStars() {
 
 function Hero({ repoCount }: { repoCount: number }) {
   return (
-    <section className="noise paper-stage relative -mt-16 overflow-hidden pt-16">
+    <section className="noise paper-stage relative -mt-16 overflow-hidden pt-[92px] sm:pt-[100px] lg:pt-[112px]">
       <HeroShader />
       <Scribbles />
       <HeroStars />
       <div className="hero-spotlight parallax-mid pointer-events-none absolute inset-0" aria-hidden />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:mt-4 sm:gap-2">
+        {/* Sits clearly below the sticky glass header — never touching the pill. */}
+        <div className="hero-badges flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Link
             href="/explore"
             className="press group inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/35 py-1 pl-1 pr-2.5 text-[11px] text-fg-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl transition-colors hover:border-brand sm:gap-2.5 sm:pl-1.5 sm:pr-3 sm:text-xs"
@@ -113,23 +114,23 @@ function Hero({ repoCount }: { repoCount: number }) {
           </Link>
         </div>
 
-        {/* ── Two-column stage: headline + search on the left, Aegis + coin on the right.
-            On phones and tablets the stage leads so the robot and GitHub coin are
-            inside the first viewport the moment the page opens. ── */}
-        <div className="mt-1.5 grid items-center gap-1.5 sm:mt-4 sm:gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-10">
-          {/* LEFT: live speech-bubble headline "HUNT YOUR REPO", intro, search, CTAs */}
+        {/* ── Two-column stage: slogan card with Aegis inside + search on the left,
+            the spinning GitHub coin in its orbit on the right. On phones and
+            tablets the coin stage leads so both mascots are in the first viewport. ── */}
+        <div className="mt-3 grid items-center gap-2 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-10 xl:gap-12">
+          {/* LEFT: glass speech-bubble slogan with Aegis inside, intro, search, CTAs */}
           <div className="hero-copy min-w-0">
-            <div className="slogan-box hero-say relative z-10 w-full max-w-2xl px-5 pb-3 pt-3 text-left sm:px-8 sm:pb-8 sm:pt-5">
+            <div className="slogan-box hero-say relative z-10 w-full max-w-2xl px-4 pb-3.5 pt-3 text-left sm:px-7 sm:pb-5 sm:pt-5 lg:max-w-none">
               <span className="corner" aria-hidden />
               <span className="corner" aria-hidden />
               <span className="corner" aria-hidden />
               <span className="corner" aria-hidden />
               <span className="slogan-sheen" aria-hidden />
-              <span className="spark" style={{ left: "8%", top: "14%" }} aria-hidden />
-              <span className="spark alt" style={{ right: "10%", top: "22%" }} aria-hidden />
-              <span className="spark" style={{ left: "20%", bottom: "12%", animationDelay: "-1.5s" }} aria-hidden />
+              <span className="spark" style={{ left: "2.5%", bottom: "30%" }} aria-hidden />
+              <span className="spark alt" style={{ left: "30%", top: "21%" }} aria-hidden />
+              <span className="spark" style={{ left: "57%", top: "46%", animationDelay: "-1.5s" }} aria-hidden />
 
-              <div className="hero-say-head relative mb-1.5 flex items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[0.13em] sm:mb-2.5 sm:text-[10px] sm:tracking-[0.2em]">
+              <div className="hero-say-head relative mb-1 flex items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[0.13em] sm:mb-2.5 sm:text-[10px] sm:tracking-[0.2em]">
                 <span className="hero-say-kicker">
                   Aegis says
                   <span className="hero-say-wave" aria-hidden>
@@ -143,38 +144,46 @@ function Hero({ repoCount }: { repoCount: number }) {
                 </span>
               </div>
 
-              <h1 className="hero-title relative font-display uppercase">
-                <span className="sr-only">Hunt your repo. </span>
-                <span aria-hidden>
-                  <span className="hero-line block">
-                    <Letters text="HUNT" base={0.12} />
-                  </span>
-                  <span className="hero-line block">
-                    <Letters text="YOUR" base={0.36} />{" "}
-                    <span className="word hero-repo text-hero-grad font-serif font-normal normal-case italic" style={{ animationDelay: "0.72s" }}>
-                      Repo
+              <div className="hero-say-lockup relative">
+                <div className="hero-say-copy">
+                  <h1 className="hero-title relative font-display uppercase">
+                    <span className="sr-only">Hunt your repo. </span>
+                    <span aria-hidden>
+                      <span className="hero-line block">
+                        <Letters text="HUNT" base={0.12} />
+                      </span>
+                      <span className="hero-line block">
+                        <Letters text="YOUR" base={0.36} />{" "}
+                        <span className="word hero-repo text-hero-grad font-serif font-normal normal-case italic" style={{ animationDelay: "0.72s" }}>
+                          Repo
+                        </span>
+                      </span>
                     </span>
-                  </span>
-                </span>
-              </h1>
+                  </h1>
 
-              <svg className="hero-swoosh" viewBox="0 0 340 16" fill="none" preserveAspectRatio="none" aria-hidden>
-                <path d="M3 10.5C84 3.5 216 2.5 337 7.5" pathLength={1} stroke="var(--hero-accent)" strokeWidth="3.4" strokeLinecap="round" />
-                <path d="M12 14C96 8.5 228 8 328 12" pathLength={1} stroke="var(--hero-accent-2)" strokeWidth="1.6" strokeLinecap="round" opacity=".55" />
-              </svg>
+                  <svg className="hero-swoosh" viewBox="0 0 340 16" fill="none" preserveAspectRatio="none" aria-hidden>
+                    <path d="M3 10.5C84 3.5 216 2.5 337 7.5" pathLength={1} stroke="var(--hero-accent)" strokeWidth="3.4" strokeLinecap="round" />
+                    <path d="M12 14C96 8.5 228 8 328 12" pathLength={1} stroke="var(--hero-accent-2)" strokeWidth="1.6" strokeLinecap="round" opacity=".55" />
+                  </svg>
+                </div>
 
-              <span className="hero-say-tail" aria-hidden />
+                {/* Aegis paces on its own bounded dashed runway inside the card,
+                    speaking left toward the slogan with voice arcs. */}
+                <div className="hero-say-bot" aria-hidden>
+                  <ScoutPatrol />
+                </div>
+              </div>
             </div>
 
-            <p className="mt-2 max-w-xl text-sm leading-[22px] text-fg-2 text-pretty sm:mt-5 sm:text-base sm:leading-7">
-              New to GitHub? RepoHunt sorts it into {CATEGORIES.length} plain-English categories so you can find the right project and start building.
+            <p className="mt-2.5 max-w-xl text-sm leading-[22px] text-fg-2 text-pretty sm:mt-5 sm:text-base sm:leading-7">
+              New to GitHub? RepoHunt maps it into {CATEGORIES.length} plain-English categories so you can start building.
             </p>
 
             <div className="mt-2 max-w-xl sm:mt-5">
               <HeroSearch />
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-5 sm:gap-3">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 sm:mt-5 sm:gap-3">
               <Link href="/explore" data-magnetic className="btn-primary press group inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold min-[400px]:px-4 sm:px-6">
                 <span className="flex items-center gap-2">
                   Explore the index
@@ -188,9 +197,9 @@ function Hero({ repoCount }: { repoCount: number }) {
             </div>
           </div>
 
-          {/* RIGHT (desktop) / FIRST (phone & tablet): Aegis + moving GitHub coin */}
+          {/* RIGHT (desktop) / FIRST (phone & tablet): the spinning GitHub coin in its orbit */}
           <div className="hero-visual relative order-first min-w-0 lg:order-none">
-            <div className="hero-scene w-full max-w-[26rem] sm:max-w-[28rem] lg:max-w-none">
+            <div className="hero-scene w-full max-w-[22rem] sm:max-w-[24rem] lg:max-w-none">
               <div className="hero-orbit" aria-hidden />
 
               <div className="hero-coin">
@@ -222,18 +231,16 @@ function Hero({ repoCount }: { repoCount: number }) {
                     </div>
                   </div>
                 </div>
-                <div className="coin-shadow mx-auto mt-2 w-[46%]" aria-hidden />
-                <span className="float-chip hidden lg:inline-flex" style={{ left: "-36%", top: "-4%" }}>
+                <div className="coin-shadow mx-auto mt-2 w-[48%]" aria-hidden />
+                <span className="float-chip hidden lg:inline-flex" style={{ left: "-46%", top: "6%" }}>
                   <span className="size-1.5 rounded-full" style={{ background: "var(--hero-accent)" }} aria-hidden />
                   Ranked live
                 </span>
-                <span className="float-chip hidden lg:inline-flex" style={{ right: "-10%", bottom: "8%", animationDelay: "-3.5s" }}>
+                <span className="float-chip hidden lg:inline-flex" style={{ right: "-34%", bottom: "14%", animationDelay: "-3.5s" }}>
                   <span className="size-1.5 rounded-full" style={{ background: "var(--hero-accent-2)" }} aria-hidden />
                   Sorted for you
                 </span>
               </div>
-
-              <ScoutPatrol />
             </div>
           </div>
         </div>
@@ -375,7 +382,6 @@ function CategoryBoxes({ counts }: { counts: Record<string, number> }) {
 
 const TABS = [
   { href: "/explore?view=trending-week", label: "Trending", icon: Flame, active: true },
-  { href: "/explore?view=recently-updated", label: "Recently updated", icon: Clock },
   { href: "/explore?beginner=1", label: "Beginner friendly", icon: GraduationCap },
 ];
 
@@ -494,11 +500,10 @@ function StartHere() {
 /* ══════════════════════════════════ Page ══════════════════════════════════ */
 
 export default async function DashboardPage() {
-  const [freshness, counts, trending, updated, beginner] = await Promise.all([
+  const [freshness, counts, trending, beginner] = await Promise.all([
     getFreshness(),
     categoryCounts(),
     queryRepos({ view: "trending-week", pageSize: 6 }),
-    queryRepos({ view: "recently-updated", pageSize: 6 }),
     queryRepos({ sort: "stars", beginnerOnly: true, pageSize: 6 }),
   ]);
   const empty = freshness.repoCount === 0;
@@ -548,24 +553,12 @@ export default async function DashboardPage() {
             ) : (
               <EmptyState icon={<Flame className="size-5" />} title="Trending is still warming up">
                 Trending is measured from RepoHunt&apos;s own daily star snapshots, so it appears after a few days of history
-                {freshness.firstSnapshotDay ? ` (recording since ${freshness.firstSnapshotDay})` : ""}. Recently updated and beginner-friendly picks are live below.
+                {freshness.firstSnapshotDay ? ` (recording since ${freshness.firstSnapshotDay})` : ""}. Beginner-friendly picks are live below.
               </EmptyState>
             )}
           </section>
 
-          {/* 4 ── recently updated */}
-          <section data-reveal className="mx-auto max-w-7xl px-4 sm:px-6">
-            <SectionHeader
-              eyebrow="Fresh code"
-              icon={<Clock className="size-4 text-brand" aria-hidden />}
-              title="Recently updated"
-              description="Repositories with the most recent code pushes."
-              href="/explore?view=recently-updated"
-            />
-            <RepoGrid repos={updated.items} />
-          </section>
-
-          {/* 5 ── beginner friendly */}
+          {/* 4 ── beginner friendly */}
           <section data-reveal className="mx-auto max-w-7xl px-4 sm:px-6">
             <SectionHeader
               eyebrow="Start here"
@@ -583,7 +576,7 @@ export default async function DashboardPage() {
             )}
           </section>
 
-          {/* 6 ── guide + closing */}
+          {/* 5 ── guide + closing */}
           <section data-reveal className="mx-auto max-w-7xl px-4 sm:px-6">
             <StartHere />
           </section>

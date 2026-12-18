@@ -18,7 +18,7 @@ Created in [T3 Code](https://t3.codes).
 | --- | --- |
 | ![RepoHunt home in light mode](assets/hero-light.jpg) | ![RepoHunt home in dark mode](assets/hero-dark.jpg) |
 | **Mobile hero — light** | **Scout's five-card guide** |
-| ![Mobile hero with Aegis fully visible](assets/hero-mobile-light.jpg) | ![Scout's field guide modal on the About page](assets/about-guide-light.jpg) |
+| ![Mobile hero with the coin orbit and Aegis inside the slogan card](assets/hero-mobile-light.jpg) | ![Scout's field guide modal on the About page](assets/about-guide-light.jpg) |
 
 ---
 
@@ -80,21 +80,23 @@ same brand pair. Category colour still lives only on a card's own band or cover
 — never as a surface wash of two competing hues across a shared header.
 
 **The hero** — a poster-like two-column stage that fits a laptop viewport on
-arrival. Top left: a live badge row and a beginner badge. Left: a glass speech
-bubble reading **HUNT YOUR Repo** in giant Anton display type (the italic serif
-"Repo" in the accent gradient) with an animated brush underline, voice bars, a
-short plain-English intro, search and CTAs. Right: the 3D GitHub coin in its
-aura and orbiting dot ring, with the **Aegis** humanoid mech pacing left ⇄ right
-inside a dashed bounded runway and voice arcs leaving its head toward the
-bubble, which has a small tail pointing back at the robot. On phones and
-tablets the compact Aegis + coin stage comes first under the badges, then the
-bubble, copy, search and CTAs, so the robot, coin and headline are inside the
-first viewport on load.
+arrival. The live badge row (with the beginner badge) sits clearly below the
+sticky glass header pill — never touching it. Left: a compact glass speech card
+reading **HUNT YOUR Repo** in condensed Anton display type (the italic serif
+"Repo" in the accent gradient) with an animated brush underline, voice bars and
+a short plain-English intro, search and CTAs — and **Aegis** standing inside the
+same card on a bounded dashed runway at the right of the slogan, its voice arcs
+pointing left toward the words. Right: the enlarged 3D GitHub coin centred in
+its own aura, orbiting dot ring and dashed orbit. On phones and tablets the
+compact coin stage leads under the badges, then the slogan card with Aegis
+inside, copy, search and CTAs, so both mascots, the headline and the hero copy
+stay inside the first viewport on load.
 
-**The slogan frame** (`box-breathe`) is the only boxed element: a colour-trailed
+**The slogan card** (`box-breathe`) is the only boxed element: a colour-trailed
 conic border (`--beam-angle`) with corner brackets, floating sparks, a sheen
-sweep, and per-letter Anton entrances plus pointer-pressure tracking. The
-bubble tail points right toward Aegis on desktop and up toward Aegis on mobile.
+sweep, and per-letter Anton entrances plus pointer-pressure tracking. Aegis
+paces inside the card (`robot-patrol`), so the robot moves with the glass panel
+instead of sitting beside it.
 
 **Aegis** is an SVG humanoid mech (head/visor, arc reactor core, pauldrons,
 arms, legs, crest/ear lights, sparks) drawn from `--rb-*` custom properties.
@@ -111,7 +113,7 @@ glow on the dark stage. It caps pixel ratio, pauses off-screen, and stops when
 motion is paused.
 
 **The GitHub mark is a spinning 3D coin** — front and back faces on
-`preserve-3d`, rotating a full turn every 12s beside the Aegis orbit with a
+`preserve-3d`, rotating a full turn every 12s in the hero's orbit column with a
 colour-flow aura, an orbiting ring of accent dots and a counter-scaled ground
 shadow. The mark uses the MIT-licensed Octicons path and identifies GitHub
 content; the footer states RepoHunt is not affiliated with GitHub.
@@ -216,7 +218,9 @@ numeric repository id, and stores metadata in SQLite. Pages read only from that
 local store, so browsing keeps working when GitHub is unreachable or rate
 limited. Daily star snapshots are what make *Trending* possible; until enough
 snapshots exist, the Trending section says it is still warming up and points
-to the live Recently updated and Beginner-friendly picks instead.
+to the live Beginner-friendly picks below. The dashboard tour is Trending
+repositories (two tabs: Trending and Beginner friendly), Beginner-friendly
+picks, and the Start-here guide.
 
 ---
 

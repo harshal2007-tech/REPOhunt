@@ -1805,22 +1805,23 @@
     animation: liquid-sheen 8s ease-in-out infinite;
   }
 
-  /* ── Hero stage: Aegis + moving GitHub coin composed on one orbit ────── */
+  /* ── Hero stage: Aegis lives inside the slogan card; the GitHub coin
+     spins in its own centred orbit column beside it. ─────────────────── */
   .hero-visual {
     position: relative;
   }
   .hero-scene {
-    --coin-size: clamp(62px, 17vw, 84px);
-    --robot-w: clamp(112px, 30vw, 140px);
-    --patrol-distance: clamp(5px, 1.6vw, 10px);
+    --coin-size: clamp(88px, 23.5vw, 112px);
+    --ring-orbit: -0.72;
     position: relative;
-    height: 184px;
+    height: 148px;
+    margin-inline: auto;
     isolation: isolate;
   }
-  /* Dashed orbit tying the robot and coin together; breathes slowly. */
+  /* Dashed orbit wrapping the coin; breathes slowly. */
   .hero-orbit {
     position: absolute;
-    inset: 5% -2% 8%;
+    inset: 4% 2% 6%;
     border-radius: 50%;
     border: 1px dashed color-mix(in srgb, var(--hero-accent) 24%, transparent);
     transform: rotate(-9deg);
@@ -1834,26 +1835,60 @@
     border-radius: 50%;
     border: 1px solid color-mix(in srgb, var(--hero-accent-2) 18%, transparent);
   }
+  /* Coin is centred in its column so the orbiting dots never clip. */
   .hero-coin {
     position: absolute;
     z-index: 2;
-    top: 3%;
-    right: 7%;
+    top: 50%;
+    left: 50%;
     width: var(--coin-size);
+    transform: translate(-50%, -50%);
+  }
+  /* Slogan card: Aegis paces on a bounded dashed runway inside the card,
+     right of the slogan, at every breakpoint. */
+  .hero-say {
+    --robot-w: clamp(88px, 24.5vw, 108px);
+    --patrol-distance: clamp(4px, 1.2vw, 7px);
+    border-radius: 1.6rem;
+    box-shadow:
+      inset 0 1px 0 var(--sheen),
+      0 30px 60px -40px color-mix(in srgb, var(--hero-accent) 48%, rgba(0, 0, 0, 0.6)),
+      0 36px 70px -46px rgba(0, 0, 0, 0.7);
+  }
+  .hero-say-lockup {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(2px, 1.4vw, 14px);
+  }
+  .hero-say-copy {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .hero-say-bot {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: calc(var(--robot-w) + clamp(8px, 1.6vw, 20px));
+  }
+  /* Soft accent aura pooling behind Aegis inside the glass card. */
+  .hero-say-bot::before {
+    content: "";
+    position: absolute;
+    inset: 8% -16% 2% -18%;
+    z-index: -1;
+    border-radius: 999px;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--hero-accent) 22%, transparent), transparent 76%);
+    filter: blur(8px);
+    pointer-events: none;
+    animation: bot-aura 3.4s ease-in-out infinite;
   }
   .hero-runway {
-    --lane-pad: 12px;
+    --lane-pad: 6px;
     position: relative;
     width: 100%;
-    height: calc(var(--robot-w, clamp(160px, 15.2vw, 220px)) * 1.3334 + var(--lane-pad) * 2 + 4px);
-  }
-  .hero-scene .hero-runway {
-    position: absolute;
-    left: 0;
-    right: 24%;
-    bottom: 0;
-    width: auto;
-    --lane-pad: 4px;
+    height: calc(var(--robot-w, clamp(120px, 15.2vw, 220px)) * 1.3334 + var(--lane-pad) * 2 + 4px);
   }
   /* Moving dashed route the Scout paces along, left ⇄ right in the centre. */
   .hero-runway::before {
@@ -2009,14 +2044,7 @@
     will-change: transform, opacity;
   }
 
-  /* ── Hero speech-bubble headline (the slogan box is Aegis's bubble) ───── */
-  .hero-say {
-    border-radius: 1.6rem;
-    box-shadow:
-      inset 0 1px 0 var(--sheen),
-      0 30px 60px -40px color-mix(in srgb, var(--hero-accent) 48%, rgba(0, 0, 0, 0.6)),
-      0 36px 70px -46px rgba(0, 0, 0, 0.7);
-  }
+  /* ── Hero speech-bubble mark: kicker row, voice bars, meta note ───────── */
   .hero-say-kicker {
     display: inline-flex;
     align-items: center;
@@ -2060,26 +2088,10 @@
   .hero-say-meta svg {
     color: var(--hero-accent-2);
   }
-  /* Bubble tail: points right toward Aegis on desktop, up toward Aegis on mobile. */
-  .hero-say .hero-say-tail {
-    position: absolute;
-    z-index: 3;
-    top: 62%;
-    right: -10px;
-    width: 20px;
-    height: 20px;
-    border-top: 1px solid color-mix(in srgb, var(--hero-accent) 40%, var(--line-strong));
-    border-right: 1px solid color-mix(in srgb, var(--hero-accent) 40%, var(--line-strong));
-    border-radius: 0 6px 0 0;
-    background: linear-gradient(45deg, color-mix(in srgb, var(--surface) 94%, var(--hero-accent) 6%), color-mix(in srgb, var(--surface) 86%, var(--hero-accent) 14%));
-    transform: rotate(45deg);
-    box-shadow: 5px -5px 12px -5px rgba(0, 0, 0, 0.32);
-    pointer-events: none;
-  }
 
-  /* Giant condensed display headline with an italic serif accent word. */
+  /* Compact condensed display headline with an italic serif accent word. */
   .hero-title {
-    font-size: clamp(58px, 7.4vw, 106px);
+    font-size: clamp(44px, 12.6vw, 60px);
     line-height: 0.9;
     letter-spacing: 0.004em;
     color: var(--fg);
@@ -2101,9 +2113,9 @@
   }
   .hero-swoosh {
     display: block;
-    width: min(86%, 440px);
+    width: min(84%, 340px);
     height: auto;
-    margin-top: clamp(6px, 0.8vw, 12px);
+    margin-top: clamp(5px, 0.8vw, 9px);
     overflow: visible;
   }
   .hero-swoosh path {
@@ -2115,12 +2127,12 @@
     animation-delay: 0.9s;
   }
 
-  /* Robot voice arcs: sound waves leaving Aegis toward the bubble. */
+  /* Robot voice arcs: sound waves leaving Aegis leftward toward the slogan. */
   .bot-voice {
     position: absolute;
     z-index: 2;
-    left: 16%;
-    top: 12%;
+    left: 14%;
+    top: 11%;
     width: 0;
     height: 0;
     color: var(--hero-accent);
@@ -2128,10 +2140,10 @@
   }
   .bot-voice span {
     position: absolute;
-    left: -28px;
-    top: -28px;
-    width: 56px;
-    height: 56px;
+    left: -26px;
+    top: -26px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     border: 2.4px solid transparent;
     border-left-color: currentColor;
@@ -2146,70 +2158,57 @@
     animation-delay: 1s;
   }
 
-  /* Phones + tablets: compact stage above the bubble, robot left / coin right. */
+  /* Phones + tablets: the coin emblem leads above the slogan card. */
   @media (max-width: 1023px) {
     .hero-star.st1 { display: none; }
     .hero-star.st2 { top: 25%; right: 2%; --star-size: 32px; }
     .hero-star.st3 { left: 3%; bottom: 22%; --star-size: 22px; }
     .hero-star.st4 { display: none; }
     .hero-star.st5 { left: 3%; top: 30%; --star-size: 16px; }
-    .hero-say .hero-say-tail {
-      top: -10px;
-      left: min(38%, 170px);
-      right: auto;
-      border-top: 1px solid color-mix(in srgb, var(--hero-accent) 40%, var(--line-strong));
-      border-right: 0;
-      border-left: 1px solid color-mix(in srgb, var(--hero-accent) 40%, var(--line-strong));
-      border-radius: 6px 0 0 0;
-      background: color-mix(in srgb, var(--surface) 95%, var(--hero-accent) 5%);
-      box-shadow: -5px -5px 12px -5px rgba(0, 0, 0, 0.22);
-      transform: rotate(45deg);
-    }
-    .hero-title {
-      font-size: clamp(54px, 15.4vw, 92px);
-    }
-    .hero-scene {
-      --coin-size: clamp(62px, 17vw, 84px);
-      --robot-w: clamp(112px, 30vw, 140px);
-      --patrol-distance: clamp(5px, 1.6vw, 10px);
-      height: 172px;
-    }
-    .hero-coin {
-      top: 3%;
-      right: 7%;
-    }
     .bot-voice {
-      left: 24%;
+      left: 16%;
       top: 11%;
       transform: none;
     }
   }
-  @media (min-width: 640px) and (max-width: 1023px) {
+  @media (min-width: 640px) {
     .hero-scene {
-      --coin-size: clamp(88px, 12vw, 112px);
-      --robot-w: clamp(132px, 20vw, 150px);
-      height: 224px;
+      --coin-size: clamp(126px, 17vw, 164px);
+      --ring-orbit: -0.78;
+      height: 228px;
     }
     .hero-coin {
-      top: 2%;
-      right: 5%;
+      top: 47%;
+    }
+    .hero-say {
+      --robot-w: clamp(116px, 19vw, 150px);
+      --patrol-distance: clamp(6px, 1.2vw, 10px);
+    }
+    .hero-say .hero-runway {
+      --lane-pad: 7px;
+    }
+    .hero-title {
+      font-size: clamp(58px, 8.8vw, 82px);
+    }
+    .hero-swoosh {
+      width: min(86%, 380px);
     }
   }
-  /* Desktop: runway lower-left, GitHub coin orbiting top-right. */
+  /* Desktop: slogan card (with Aegis inside) left, larger coin orbit right. */
   @media (min-width: 1024px) {
     .hero-scene {
-      --coin-size: clamp(150px, 13vw, 196px);
-      --robot-w: clamp(172px, 15.4vw, 230px);
-      --patrol-distance: clamp(10px, 1.5vw, 22px);
-      height: clamp(350px, 30vw, 420px);
+      --coin-size: clamp(176px, 15.2vw, 224px);
+      height: clamp(320px, 27vw, 380px);
     }
     .hero-coin {
-      top: 4%;
-      right: 4%;
+      top: 48%;
     }
-    .hero-scene .hero-runway {
-      left: 2%;
-      right: 24%;
+    .hero-say {
+      --robot-w: clamp(120px, 10.2vw, 148px);
+      --patrol-distance: clamp(6px, 0.7vw, 10px);
+    }
+    .hero-title {
+      font-size: clamp(58px, 5.7vw, 86px);
     }
   }
   .slogan-box::before {
@@ -2273,7 +2272,7 @@
     margin: -4.5px 0 0 -4.5px;
     border-radius: 50%;
     box-shadow: 0 0 12px currentColor;
-    transform: rotate(calc(var(--i, 0) * 45deg)) translateY(calc(var(--coin-size, 90px) * -0.78));
+    transform: rotate(calc(var(--i, 0) * 45deg)) translateY(calc(var(--coin-size, 90px) * var(--ring-orbit, -0.78)));
   }
 
   /* Cloth-flag wave along the top edge of the dark band. */

@@ -22,18 +22,18 @@ export function LogoMark({ className = "size-8" }: { className?: string }) {
   );
 }
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+export function Logo({ compact = false, wordmarkClassName = "" }: { compact?: boolean; wordmarkClassName?: string }) {
   return (
     <Link
       href="/"
-      className="group flex items-center gap-2.5 text-fg"
+      className="group flex shrink-0 items-center gap-2.5 text-fg"
       aria-label="RepoHunt — home"
     >
       <span className="relative inline-flex transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
         <LogoMark className="size-8 drop-shadow-[0_4px_10px_var(--ring)]" />
       </span>
       {!compact && (
-        <span className="text-[17px] font-semibold tracking-[-0.02em]">
+        <span className={`text-[17px] font-semibold tracking-[-0.02em] ${wordmarkClassName}`}>
           Repo
           <span className="font-serif text-[1.15em] font-normal italic text-accent-grad">Hunt</span>
         </span>

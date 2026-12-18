@@ -77,10 +77,26 @@ test.describe("dashboard", () => {
     await expect(patrol).toBeAttached();
     await expect(page.locator(".robot-speech")).toContainText("Hunt your repo");
     await expect(page.locator(".robot-patrol svg.robot-art")).toBeAttached();
-    // full body: face/eyes, torso badge, both legs, waving arm, magnifier, tail, ears
-    for (const part of [".bot-eyes", ".bot-star", ".bot-leg-l", ".bot-leg-r", ".bot-arm-wave", ".bot-arm-glass", ".bot-tail"]) {
-      await expect(page.locator(part)).toBeAttached();
+    // full humanoid mech: head/eyes, arc reactor torso, pelvis, both arms + legs, layered pauldrons, crest/ear lights
+    for (const part of [
+      ".bot-head",
+      ".bot-eyes",
+      ".bot-neck",
+      ".bot-torso",
+      ".bot-core",
+      ".bot-pelvis",
+      ".bot-pauldron-l",
+      ".bot-pauldron-r",
+      ".bot-leg-l",
+      ".bot-leg-r",
+      ".bot-arm-wave",
+      ".bot-arm-swing",
+      ".bot-crest-light",
+      ".bot-ear-light",
+    ]) {
+      await expect(page.locator(part).first()).toBeAttached();
     }
+    await expect(page.locator(".bot-ear-light")).toHaveCount(2);
     const anim = await patrol.evaluate((el) => {
       const cs = getComputedStyle(el);
       return { name: cs.animationName, state: cs.animationPlayState };

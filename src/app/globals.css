@@ -1813,10 +1813,10 @@
       radial-gradient(90% 90% at 30% 15%, rgba(255, 255, 255, 0.14), transparent 55%),
       linear-gradient(140deg, rgba(255, 255, 255, 0.07) 0%, color-mix(in srgb, var(--brand) 12%, transparent) 55%, color-mix(in srgb, var(--ember, #ea6a1c) 14%, transparent) 100%);
   }
-  /* ── Hero runway + "Scout" cat-bot mascot ───────────────────────────── */
+  /* ── Hero runway + "Aegis" humanoid mech mascot ─────────────────────── */
   .hero-runway {
     position: relative;
-    height: clamp(222px, 19.5vw, 276px);
+    height: clamp(320px, 29.4vw, 416px);
     margin-top: 0.25rem;
   }
   /* Moving dashed route the Scout walks along, left → right. */
@@ -1859,33 +1859,57 @@
   .robot-art {
     display: block;
     overflow: visible;
-    --bot-1: #b62d4b;
-    --bot-2: #8b1f35;
-    --bot-3: #55101f;
-    --bot-ink: #251a2b;
-    --bot-glow: #e05770;
-    filter: drop-shadow(0 20px 22px color-mix(in srgb, var(--bot-ink) 22%, transparent));
+    width: clamp(196px, 20.2vw, 290px);
+    height: auto;
+    /* White ceramic armour + gunmetal endoskeleton + crimson energy, tuned to
+       sit on the light hero and invert cleanly in dark mode. */
+    --rb-hi: #ffffff;
+    --rb-mid: #e9e6f2;
+    --rb-lo: #bdb7d0;
+    --rb-lo-2: #928baa;
+    --rb-dark-hi: #4d4763;
+    --rb-dark-mid: #221e2e;
+    --rb-dark-lo: #0b0911;
+    --rb-edge: #8f88a8;
+    --rb-line: rgba(26, 21, 38, 0.6);
+    --rb-glow: #d81b45;
+    --rb-glow-hot: #ff9db2;
+    --rb-glow-deep: #7d1028;
+    --rb-steel-1: #dedbe9;
+    --rb-steel-2: #6c6684;
+    filter: drop-shadow(0 26px 26px color-mix(in srgb, #1a1526 26%, transparent));
   }
   .dark .robot-art {
-    --bot-1: #ff7b93;
-    --bot-2: #e05770;
-    --bot-3: #9a2c46;
-    --bot-ink: #1c1322;
-    --bot-glow: #ff8fa3;
+    --rb-hi: #f7f5fe;
+    --rb-mid: #d3cfe4;
+    --rb-lo: #948eb0;
+    --rb-lo-2: #645e80;
+    --rb-dark-hi: #504a69;
+    --rb-dark-mid: #1a1724;
+    --rb-dark-lo: #06050b;
+    --rb-edge: #b9b2d2;
+    --rb-line: rgba(5, 4, 10, 0.65);
+    --rb-glow: #ff4d78;
+    --rb-glow-hot: #ffd0da;
+    --rb-glow-deep: #a1143a;
+    --rb-steel-1: #ece9f6;
+    --rb-steel-2: #8c86a8;
+    filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55));
   }
+  .robot-art .bot-aura { transform-box: fill-box; transform-origin: center; animation: bot-aura 3.4s ease-in-out infinite; }
   .robot-art .bot-shadow { transform-box: fill-box; transform-origin: center; animation: bot-shadow 0.56s ease-in-out infinite; }
-  .robot-art .bot-tail { transform-box: fill-box; transform-origin: 10% 88%; animation: bot-tail 2.3s ease-in-out infinite; }
-  .robot-art .bot-antenna { transform-box: fill-box; transform-origin: 12% 96%; animation: bot-antenna 3s ease-in-out infinite; }
-  .robot-art .bot-orb { transform-box: fill-box; transform-origin: center; animation: bot-orb 2.2s ease-in-out infinite; }
-  .robot-art .bot-orb-halo { transform-box: fill-box; transform-origin: center; animation: bot-halo 2.2s ease-in-out infinite; }
-  .robot-art .bot-eyes { transform-box: fill-box; transform-origin: center; animation: bot-blink 4.6s ease-in-out infinite; }
-  .robot-art .bot-star,
-  .robot-art .bot-lens-star { transform-box: fill-box; transform-origin: center; animation: bot-star 2.6s ease-in-out infinite; }
-  .robot-art .bot-arm-wave { transform-box: fill-box; transform-origin: 12% 88%; animation: bot-wave 1.7s ease-in-out infinite; }
-  .robot-art .bot-arm-glass { transform-box: fill-box; transform-origin: 92% 90%; animation: bot-glass 1.12s ease-in-out infinite; }
-  .robot-art .bot-leg-l { transform-box: fill-box; transform-origin: 50% 6%; animation: bot-step-l 1.12s ease-in-out infinite; }
-  .robot-art .bot-leg-r { transform-box: fill-box; transform-origin: 50% 6%; animation: bot-step-r 1.12s ease-in-out infinite; }
-  .robot-art .bot-lens-glint { animation: bot-glint 2.8s ease-in-out infinite; }
+  .robot-art .bot-arm-wave { transform-box: fill-box; transform-origin: 15% 52%; animation: bot-wave 1.12s ease-in-out infinite; }
+  .robot-art .bot-arm-swing { transform-box: fill-box; transform-origin: 79% 8%; animation: bot-swing 1.12s ease-in-out infinite; }
+  .robot-art .bot-leg-l { transform-box: fill-box; transform-origin: 58% 8%; animation: bot-step-l 1.12s ease-in-out infinite; }
+  .robot-art .bot-leg-r { transform-box: fill-box; transform-origin: 42% 8%; animation: bot-step-r 1.12s ease-in-out infinite; }
+  .robot-art .bot-head { transform-box: fill-box; transform-origin: 50% 100%; animation: bot-head 3.4s ease-in-out infinite; }
+  .robot-art .bot-eyes { transform-box: fill-box; transform-origin: center; animation: bot-blink 4.8s ease-in-out infinite; }
+  .robot-art .bot-eyes .bot-eye-glow { transform-box: fill-box; transform-origin: center; animation: bot-eye-glow 2.4s ease-in-out infinite; }
+  .robot-art .bot-core { transform-box: fill-box; transform-origin: center; animation: bot-core 2.2s ease-in-out infinite; }
+  .robot-art .bot-core-halo { transform-box: fill-box; transform-origin: center; animation: bot-core-halo 2.2s ease-in-out infinite; }
+  .robot-art .bot-crest-light,
+  .robot-art .bot-ear-light { transform-box: fill-box; transform-origin: center; animation: bot-orb 2.4s ease-in-out infinite; }
+  .robot-art .bot-visor-glint { animation: bot-visor-glint 5.2s ease-in-out infinite; }
   .robot-art .bot-spark { transform-box: fill-box; transform-origin: center; animation: bot-spark 2.6s ease-in-out infinite; }
   .robot-art .bot-spark.s2 { animation-delay: -0.9s; }
   .robot-art .bot-spark.s3 { animation-delay: -1.7s; }
@@ -1985,9 +2009,10 @@
   }
   .dark .robot-arrow { color: #1a1016; }
   @media (max-width: 640px) {
-    .hero-runway { height: 212px; }
+    .hero-runway { height: clamp(304px, 88vw, 360px); }
     .robot-patrol { animation-duration: 17s; }
-    .robot-speech { left: calc(100% - 12px); bottom: 57%; padding: 0.46rem 0.7rem 0.5rem 0.78rem; border-radius: 0.95rem; }
+    .robot-art { width: clamp(182px, 52vw, 236px); }
+    .robot-speech { left: calc(100% - 12px); bottom: 55%; padding: 0.46rem 0.7rem 0.5rem 0.78rem; border-radius: 0.95rem; }
     .robot-speech-tail { bottom: 14px; }
     .robot-bubble-title { font-size: 15px; }
     .robot-bubble-kicker { font-size: 8.5px; }
@@ -2121,48 +2146,57 @@
   to { background-position-x: 30px; }
 }
 @keyframes bot-bob {
-  0%, 100% { transform: translateY(0) rotate(-1.4deg); }
-  50% { transform: translateY(-6px) rotate(1.4deg); }
+  0%, 100% { transform: translateY(0) rotate(-0.9deg); }
+  50% { transform: translateY(-7px) rotate(0.9deg); }
 }
 @keyframes bot-step-l {
-  0%, 100% { transform: rotate(16deg) translateY(0); }
-  50% { transform: rotate(-15deg) translateY(-3px); }
+  0%, 100% { transform: rotate(10.5deg) translateY(0); }
+  50% { transform: rotate(-10.5deg) translateY(-3px); }
 }
 @keyframes bot-step-r {
-  0%, 100% { transform: rotate(-16deg) translateY(-3px); }
-  50% { transform: rotate(15deg) translateY(0); }
+  0%, 100% { transform: rotate(-10.5deg) translateY(-3px); }
+  50% { transform: rotate(10.5deg) translateY(0); }
 }
 @keyframes bot-wave {
-  0%, 100% { transform: rotate(-9deg); }
-  50% { transform: rotate(15deg); }
-}
-@keyframes bot-glass {
-  0%, 100% { transform: rotate(-3.2deg) translateY(0); }
-  50% { transform: rotate(3.2deg) translateY(-2px); }
-}
-@keyframes bot-tail {
-  0%, 100% { transform: rotate(-7deg); }
-  50% { transform: rotate(8deg); }
-}
-@keyframes bot-antenna {
   0%, 100% { transform: rotate(-8deg); }
-  50% { transform: rotate(8deg); }
+  50% { transform: rotate(11deg); }
 }
-@keyframes bot-orb {
+@keyframes bot-swing {
+  0%, 100% { transform: rotate(-11deg); }
+  50% { transform: rotate(11deg); }
+}
+@keyframes bot-head {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.8deg); }
+}
+@keyframes bot-core {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.16); }
 }
-@keyframes bot-halo {
-  0%, 100% { transform: scale(0.85); opacity: 0.25; }
-  50% { transform: scale(1.25); opacity: 0.5; }
+@keyframes bot-core-halo {
+  0%, 100% { transform: scale(0.8); opacity: 0.55; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+@keyframes bot-eye-glow {
+  0%, 100% { transform: scale(0.9); opacity: 0.55; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+@keyframes bot-visor-glint {
+  0%, 56% { transform: translateX(-26px); opacity: 0; }
+  66% { opacity: 0.55; }
+  86%, 100% { transform: translateX(60px); opacity: 0; }
+}
+@keyframes bot-orb {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+@keyframes bot-aura {
+  0%, 100% { transform: scale(0.96); opacity: 0.7; }
+  50% { transform: scale(1.04); opacity: 1; }
 }
 @keyframes bot-blink {
   0%, 91%, 100% { transform: scaleY(1); }
   94.5% { transform: scaleY(0.1); }
-}
-@keyframes bot-star {
-  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
-  50% { transform: scale(1.18) rotate(12deg); opacity: 1; }
 }
 @keyframes bot-shadow {
   0%, 100% { transform: scaleX(0.92); opacity: 0.2; }
@@ -2171,11 +2205,6 @@
 @keyframes bot-spark {
   0%, 100% { transform: scale(0.45) rotate(0deg); opacity: 0.25; }
   50% { transform: scale(1.05) rotate(40deg); opacity: 1; }
-}
-@keyframes bot-glint {
-  0% { transform: translate(-18px, -12px); opacity: 0; }
-  40% { opacity: 0.95; }
-  100% { transform: translate(18px, 12px); opacity: 0; }
 }
 @keyframes bot-bubble {
   0%, 100% { transform: translateY(0) rotate(-1.8deg); }

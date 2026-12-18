@@ -1,5 +1,3 @@
-import { ArrowRight } from "lucide-react";
-
 /**
  * "Aegis" — RepoHunt's patrolling humanoid mech. A cinematic, movie-style
  * android: faceted white ceramic armour over a gunmetal endoskeleton, with a
@@ -405,31 +403,24 @@ export function ScoutRobot({ className = "" }: { className?: string }) {
 }
 
 /**
- * Hero mascot stage: Aegis paces gently left ⇄ right inside its own compact
- * runway with a bounded animation, so the whole robot and its "Hunt your repo"
- * speech bubble are always fully inside the stage and the viewport — never
- * half cut off at an edge. Purely decorative and pointer-transparent.
+ * Hero mascot stage: Aegis paces gently left ⇄ right inside its own bounded
+ * runway, voicing the hero headline (the speech bubble itself is the headline
+ * panel beside it). Positioning lives in CSS (`.hero-scene`) so the same stage
+ * works as a compact top row on phones and the right column on desktop.
+ * Purely decorative and pointer-transparent.
  */
 export function ScoutPatrol() {
   return (
-    <div className="hero-runway relative z-10 w-full" aria-hidden="true">
+    <div className="hero-runway" aria-hidden="true">
       <div className="robot-patrol pointer-events-none absolute">
         <div className="robot-group">
+          <span className="bot-voice">
+            <span />
+            <span />
+            <span />
+          </span>
           <div className="robot-bob">
             <ScoutRobot />
-          </div>
-          <div className="robot-speech">
-            <span className="robot-bubble-kicker">RepoHunt scout</span>
-            <span className="robot-bubble-title">
-              Hunt your <em>repo</em>
-            </span>
-            <span className="robot-bubble-sub">
-              search · save · ship
-              <span className="robot-arrow">
-                <ArrowRight className="size-2.5" strokeWidth={3.2} />
-              </span>
-            </span>
-            <span className="robot-speech-tail" />
           </div>
         </div>
       </div>

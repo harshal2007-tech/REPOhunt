@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Discover GitHub repositories. Build better software.",
+  "description": "Hunt your repo. A plain-English map of GitHub for beginners — 37 categories of repositories ranked with live data.",
   "engines": {
     "node": ">=22.13"
   },

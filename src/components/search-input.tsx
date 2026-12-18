@@ -115,12 +115,12 @@ export function HeroSearch() {
         </form>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-muted">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider">
+      <div className="mt-2 flex items-center gap-2 overflow-x-auto text-xs text-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-5 sm:flex-wrap sm:justify-center sm:overflow-visible">
+        <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider">
           <Sparkles className="size-3 text-accent-3" aria-hidden /> Try
         </span>
         {HERO_QUERIES.map((item) => (
-          <a key={item.q} href={`/explore?q=${encodeURIComponent(item.q)}`} className="chip press px-2.5 py-1 font-mono text-[11px]">
+          <a key={item.q} href={`/explore?q=${encodeURIComponent(item.q)}`} className="chip press shrink-0 px-2.5 py-1 font-mono text-[11px]">
             {item.label}
           </a>
         ))}

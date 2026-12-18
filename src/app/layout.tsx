@@ -21,24 +21,24 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", dis
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "RepoHunt: Find Best. Build Better.", template: "%s · RepoHunt" },
+  title: { default: "RepoHunt: Hunt Your Repo. Build Better.", template: "%s · RepoHunt" },
   description:
-    "Find best, build better. Discover useful open-source repositories, developer tools and AI projects across 37 plain-English categories, ranked with live data from the official GitHub API.",
-  keywords: ["github", "open source", "repositories", "developer tools", "frontend", "backend", "AI agents", "MCP servers"],
+    "Hunt your repo. RepoHunt is a plain-English map of GitHub for beginners and anyone who has never used GitHub — 37 categories ranked with live data from the official GitHub API.",
+  keywords: ["github", "open source", "repositories", "developer tools", "frontend", "backend", "AI agents", "MCP servers", "beginners"],
   authors: [{ name: "RepoHunt" }],
   creator: "RepoHunt",
   openGraph: {
-    title: "RepoHunt: Find Best. Build Better.",
+    title: "RepoHunt: Hunt Your Repo. Build Better.",
     description:
-      "A field guide to open source: 37 plain-English categories, ranked with live GitHub data. No sponsors, no fake numbers.",
+      "A plain-English map of GitHub for beginners: 37 categories, active repositories and the facts you need to judge them. No sponsors, no fake numbers.",
     siteName: "RepoHunt",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "RepoHunt: Find Best. Build Better.",
+    title: "RepoHunt: Hunt Your Repo. Build Better.",
     description:
-      "Discover useful open-source repositories and developer tools across 37 plain-English categories, ranked with live GitHub data.",
+      "New to GitHub? Find the right open-source repository across 37 plain-English categories, ranked with live GitHub data.",
   },
   icons: { icon: "/icon.svg" },
 };

@@ -2,12 +2,13 @@
 
 # RepoHunt
 
-**Discover best. Build better.**
+**Hunt your repo. Build better.**
 
-A field guide to open source. RepoHunt indexes GitHub repositories into 37
-plain-English categories, explains what each area is for, and ranks the projects
-inside it with live data from the official GitHub API. No sponsors, no fabricated
-numbers, no accounts.
+A plain-English map of GitHub for beginners and anyone who has never used
+GitHub before. RepoHunt sorts repositories into 37 easy-to-scan categories,
+explains what each area is for, and ranks the projects inside it with live
+data from the official GitHub API. No sponsors, no fabricated numbers, no
+accounts.
 
 Created in [T3 Code](https://t3.codes).
 
@@ -71,25 +72,29 @@ navy stage in dark mode (`#0b0b1a`), with ink type and **two theme-aware accent
 pairs**. Light mode leans on the indigo/violet brand family (`#4a5cf0` →
 `#7c4dff`, built on `--brand` / `--brand-2`); dark mode swaps the hero pair to
 neon rose and copper (`#ff5f80` → `#f0a35e`). The same custom properties
-(`--hero-accent`, `--hero-accent-2`) drive the slogan frame, corner sparks,
-scribbles, coin aura, runway, mascot speech bubble and robot glow, so light mode
-never picks up a stray maroon and dark mode keeps its saturated glow. The
-cursor trail uses the same brand pair. Category colour still lives only on a
-card's own band or cover — never as a surface wash of two competing hues across
-a shared header.
+(`--hero-accent`, `--hero-accent-2`) drive the speech-bubble frame, corner
+sparks, swoosh underline, floating stars and embers, scribbles, coin aura,
+orbit and runway, voice arcs, and robot glow, so light mode never picks up a
+stray maroon and dark mode keeps its saturated glow. The cursor trail uses the
+same brand pair. Category colour still lives only on a card's own band or cover
+— never as a surface wash of two competing hues across a shared header.
 
-**The hero** — a compact two-column stage that fits a laptop viewport on
-arrival. Left: live badge, glass slogan frame, plain-English intro, GET search
-form and CTAs. Right: a compact glass tube holding the 3D GitHub coin above the
-**Aegis** humanoid mech mascot, which paces gently left ⇄ right inside a bounded
-runway with its "Hunt your repo" speech bubble. On phones the coin tube is
-hidden and the mascot leads directly under the header, so the whole robot and
-bubble are inside the first viewport on load.
+**The hero** — a poster-like two-column stage that fits a laptop viewport on
+arrival. Top left: a live badge row and a beginner badge. Left: a glass speech
+bubble reading **HUNT YOUR Repo** in giant Anton display type (the italic serif
+"Repo" in the accent gradient) with an animated brush underline, voice bars, a
+short plain-English intro, search and CTAs. Right: the 3D GitHub coin in its
+aura and orbiting dot ring, with the **Aegis** humanoid mech pacing left ⇄ right
+inside a dashed bounded runway and voice arcs leaving its head toward the
+bubble, which has a small tail pointing back at the robot. On phones and
+tablets the compact Aegis + coin stage comes first under the badges, then the
+bubble, copy, search and CTAs, so the robot, coin and headline are inside the
+first viewport on load.
 
 **The slogan frame** (`box-breathe`) is the only boxed element: a colour-trailed
 conic border (`--beam-angle`) with corner brackets, floating sparks, a sheen
-sweep, and gradient-panned serif italic for "better." The headline is set in
-Anton with per-letter entrances and pressure tracking.
+sweep, and per-letter Anton entrances plus pointer-pressure tracking. The
+bubble tail points right toward Aegis on desktop and up toward Aegis on mobile.
 
 **Aegis** is an SVG humanoid mech (head/visor, arc reactor core, pauldrons,
 arms, legs, crest/ear lights, sparks) drawn from `--rb-*` custom properties.
@@ -106,10 +111,10 @@ glow on the dark stage. It caps pixel ratio, pauses off-screen, and stops when
 motion is paused.
 
 **The GitHub mark is a spinning 3D coin** — front and back faces on
-`preserve-3d`, rotating a full turn every 12s inside the glass tube with tunnel
-rings, an orbiting ring of accent dots, a colour-flow aura and a counter-scaled
-ground shadow. The mark uses the MIT-licensed Octicons path and identifies
-GitHub content; the footer states RepoHunt is not affiliated with GitHub.
+`preserve-3d`, rotating a full turn every 12s beside the Aegis orbit with a
+colour-flow aura, an orbiting ring of accent dots and a counter-scaled ground
+shadow. The mark uses the MIT-licensed Octicons path and identifies GitHub
+content; the footer states RepoHunt is not affiliated with GitHub.
 
 **Category boxes** (`.cat-box`) carry sliding diagonal pattern art and a large
 ghost index number on hover. Filled boxes are solid and tinted; boxes whose
@@ -210,7 +215,8 @@ Data flow: `npm run collect` runs GitHub **search** queries per subcategory
 numeric repository id, and stores metadata in SQLite. Pages read only from that
 local store, so browsing keeps working when GitHub is unreachable or rate
 limited. Daily star snapshots are what make *Trending* possible; until enough
-snapshots exist the UI shows *Rising stars* instead and says so.
+snapshots exist, the Trending section says it is still warming up and points
+to the live Recently updated and Beginner-friendly picks instead.
 
 ---
 
@@ -242,8 +248,6 @@ npm run test:e2e
 ## Notes on honesty in the UI
 
 - *Trending* comes only from RepoHunt's own snapshots and is labelled as such.
-  *Rising stars* (stars per day since creation) is a different measure and is
-  labelled differently.
 - *Beginner-friendly* is only shown when there is evidence: an open-source
   licence, a README with an install or getting-started section, a description, and
   a code push within the last year.

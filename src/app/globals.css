@@ -1629,8 +1629,8 @@
   .coin-float { animation: coin-bob 5.5s ease-in-out infinite; }
   .coin {
     position: relative;
-    width: var(--mark-size, 280px);
-    height: var(--mark-size, 280px);
+    width: var(--coin-size, var(--mark-size, 280px));
+    height: var(--coin-size, var(--mark-size, 280px));
     transform-style: preserve-3d;
     /* The GitHub mark now turns end-over-end all day — no pause, no alternate. */
     animation: coin-spin 12s linear infinite;
@@ -1782,7 +1782,7 @@
     backdrop-filter: blur(18px) saturate(1.5);
   }
 
-  /* Liquid-glass header pill + tube around the coin. */
+  /* Liquid-glass header pill. */
   .glass-header {
     position: relative;
     overflow: hidden;
@@ -1804,32 +1804,56 @@
     transform: translateX(-140%);
     animation: liquid-sheen 8s ease-in-out infinite;
   }
-  .glass-tube {
-    background:
-      radial-gradient(90% 90% at 30% 15%, rgba(255, 255, 255, 0.35), transparent 55%),
-      linear-gradient(140deg, color-mix(in srgb, var(--surface) 40%, transparent) 0%, color-mix(in srgb, var(--brand) 10%, transparent) 55%, color-mix(in srgb, var(--hero-accent-2) 12%, transparent) 100%);
-    -webkit-backdrop-filter: blur(20px) saturate(1.6);
-    backdrop-filter: blur(20px) saturate(1.6);
-    border: 1px solid color-mix(in srgb, var(--brand) 28%, var(--line-strong));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      inset 0 -18px 34px -20px color-mix(in srgb, var(--brand) 35%, transparent),
-      0 40px 80px -48px rgba(0, 0, 0, 0.65);
-  }
-  .dark .glass-tube {
-    background:
-      radial-gradient(90% 90% at 30% 15%, rgba(255, 255, 255, 0.14), transparent 55%),
-      linear-gradient(140deg, rgba(255, 255, 255, 0.07) 0%, color-mix(in srgb, var(--brand) 12%, transparent) 55%, color-mix(in srgb, var(--hero-accent-2) 14%, transparent) 100%);
-  }
-  /* ── Hero stage: compact coin + Aegis humanoid mech mascot ───────────── */
+
+  /* ── Hero stage: Aegis + moving GitHub coin composed on one orbit ────── */
   .hero-visual {
     position: relative;
+  }
+  .hero-scene {
+    --coin-size: clamp(62px, 17vw, 84px);
+    --robot-w: clamp(112px, 30vw, 140px);
+    --patrol-distance: clamp(5px, 1.6vw, 10px);
+    position: relative;
+    height: 184px;
+    isolation: isolate;
+  }
+  /* Dashed orbit tying the robot and coin together; breathes slowly. */
+  .hero-orbit {
+    position: absolute;
+    inset: 5% -2% 8%;
+    border-radius: 50%;
+    border: 1px dashed color-mix(in srgb, var(--hero-accent) 24%, transparent);
+    transform: rotate(-9deg);
+    pointer-events: none;
+    animation: hero-orbit-pulse 7s ease-in-out infinite alternate;
+  }
+  .hero-orbit::before {
+    content: "";
+    position: absolute;
+    inset: 16% 9%;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--hero-accent-2) 18%, transparent);
+  }
+  .hero-coin {
+    position: absolute;
+    z-index: 2;
+    top: 3%;
+    right: 7%;
+    width: var(--coin-size);
   }
   .hero-runway {
     --lane-pad: 12px;
     position: relative;
     width: 100%;
     height: calc(var(--robot-w, clamp(160px, 15.2vw, 220px)) * 1.3334 + var(--lane-pad) * 2 + 4px);
+  }
+  .hero-scene .hero-runway {
+    position: absolute;
+    left: 0;
+    right: 24%;
+    bottom: 0;
+    width: auto;
+    --lane-pad: 4px;
   }
   /* Moving dashed route the Scout paces along, left ⇄ right in the centre. */
   .hero-runway::before {
@@ -1934,113 +1958,259 @@
   .robot-art .bot-spark.s2 { animation-delay: -0.9s; }
   .robot-art .bot-spark.s3 { animation-delay: -1.7s; }
 
-  /* Speech bubble riding alongside the Scout (in-flow so the whole group
-     stays centred and inside the stage on every screen size). */
-  .robot-speech {
-    position: relative;
-    margin-left: -6px;
-    margin-top: clamp(10px, 2.4vw, 26px);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1px;
-    width: max-content;
-    padding: 0.5rem 0.9rem 0.55rem 0.95rem;
-    border-radius: 1.1rem;
-    border: 1.5px solid color-mix(in srgb, var(--hero-accent) 72%, var(--line-strong));
-    background: linear-gradient(150deg, color-mix(in srgb, var(--surface) 94%, transparent), color-mix(in srgb, var(--surface) 86%, var(--hero-accent) 7%));
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
-    backdrop-filter: blur(14px) saturate(1.4);
+  /* ── Hero poster: 4-point sparkle stars + drifting embers ─────────────── */
+  .hero-stars {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hero-star {
+    position: absolute;
+    width: var(--star-size, 28px);
+    height: var(--star-size, 28px);
+    overflow: visible;
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--hero-accent-2) 45%, transparent));
+    animation: hero-star-pulse 7s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+  .hero-star path {
+    fill: color-mix(in srgb, var(--hero-accent-2) 12%, #fff);
+    stroke: var(--hero-accent);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+  .hero-star circle {
+    fill: var(--hero-accent);
+  }
+  .dark .hero-star path {
+    fill: color-mix(in srgb, var(--surface) 52%, var(--hero-accent-2));
+    stroke: var(--hero-accent-2);
+  }
+  .dark .hero-star circle {
+    fill: var(--fg);
+  }
+  .hero-star.st1 { left: 43%; top: 8%; --star-size: 30px; animation-delay: -1.2s; }
+  .hero-star.st2 { right: 4%; top: 15%; --star-size: 48px; animation-delay: -3.4s; animation-duration: 8.5s; }
+  .hero-star.st3 { left: 36%; bottom: 10%; --star-size: 34px; animation-delay: -5s; }
+  .hero-star.st4 { right: 2%; bottom: 22%; --star-size: 22px; animation-delay: -2.2s; animation-duration: 6s; }
+  .hero-star.st5 { left: 2%; top: 38%; --star-size: 20px; animation-delay: -4.1s; animation-duration: 6.5s; }
+
+  .hero-ember {
+    position: absolute;
+    width: 8px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--hero-accent-2));
+    box-shadow: 0 0 8px var(--hero-accent-2);
+    opacity: 0;
+    animation: ember-rise 8s linear infinite;
+    will-change: transform, opacity;
+  }
+
+  /* ── Hero speech-bubble headline (the slogan box is Aegis's bubble) ───── */
+  .hero-say {
+    border-radius: 1.6rem;
     box-shadow:
       inset 0 1px 0 var(--sheen),
-      0 18px 34px -22px color-mix(in srgb, var(--hero-accent) 70%, rgba(0, 0, 0, 0.55));
-    transform-origin: 8% 86%;
-    animation: bot-bubble 3.4s ease-in-out infinite;
+      0 30px 60px -40px color-mix(in srgb, var(--hero-accent) 48%, rgba(0, 0, 0, 0.6)),
+      0 36px 70px -46px rgba(0, 0, 0, 0.7);
+  }
+  .hero-say-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--hero-accent);
+    font-weight: 600;
     white-space: nowrap;
   }
-  .robot-speech-tail {
-    position: absolute;
-    left: -7px;
-    bottom: 17px;
-    width: 12px;
-    height: 12px;
-    border-left: 1.5px solid color-mix(in srgb, var(--hero-accent) 72%, var(--line-strong));
-    border-bottom: 1.5px solid color-mix(in srgb, var(--hero-accent) 72%, var(--line-strong));
-    border-bottom-left-radius: 3px;
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    transform: rotate(45deg);
+  .hero-say-kicker::before {
+    content: "";
+    width: 16px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
   }
-  .robot-bubble-kicker {
+  .hero-say-wave {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 10px;
+  }
+  .hero-say-wave span {
+    width: 2px;
+    height: 100%;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: 50% 100%;
+    animation: voice-bar 0.86s ease-in-out infinite;
+  }
+  .hero-say-wave span:nth-child(1) { height: 45%; }
+  .hero-say-wave span:nth-child(2) { height: 85%; }
+  .hero-say-wave span:nth-child(3) { height: 100%; }
+  .hero-say-wave span:nth-child(4) { height: 70%; }
+  .hero-say-wave span:nth-child(5) { height: 50%; }
+  .hero-say-meta {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    font-family: var(--font-geist-mono), monospace;
-    font-size: clamp(8px, 0.7vw, 10px);
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted);
-    line-height: 1.2;
+    gap: 0.3rem;
+    white-space: nowrap;
   }
-  .robot-bubble-kicker::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--hero-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--hero-accent) 22%, transparent);
-    animation: bot-dot 1.6s ease-in-out infinite;
+  .hero-say-meta svg {
+    color: var(--hero-accent-2);
   }
-  .robot-bubble-title {
-    font-size: clamp(15px, 1.42vw, 21px);
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.1;
+  /* Bubble tail: points right toward Aegis on desktop, up toward Aegis on mobile. */
+  .hero-say .hero-say-tail {
+    position: absolute;
+    z-index: 3;
+    top: 62%;
+    right: -10px;
+    width: 20px;
+    height: 20px;
+    border-top: 1px solid color-mix(in srgb, var(--hero-accent) 40%, var(--line-strong));
+    border-right: 1px solid color-mix(in srgb, var(--hero-accent) 40%, var(--line-strong));
+    border-radius: 0 6px 0 0;
+    background: linear-gradient(45deg, color-mix(in srgb, var(--surface) 94%, var(--hero-accent) 6%), color-mix(in srgb, var(--surface) 86%, var(--hero-accent) 14%));
+    transform: rotate(45deg);
+    box-shadow: 5px -5px 12px -5px rgba(0, 0, 0, 0.32);
+    pointer-events: none;
+  }
+
+  /* Giant condensed display headline with an italic serif accent word. */
+  .hero-title {
+    font-size: clamp(58px, 7.4vw, 106px);
+    line-height: 0.9;
+    letter-spacing: 0.004em;
     color: var(--fg);
   }
-  .robot-bubble-title em {
-    font-family: var(--font-instrument), ui-serif, Georgia, serif;
-    font-style: italic;
-    font-weight: 400;
-    font-size: 1.16em;
+  .hero-line {
+    white-space: nowrap;
+  }
+  .hero-title .rl {
+    transform-origin: 50% 100%;
+  }
+  .hero-repo {
+    display: inline-block;
+    font-size: 1.05em;
+    line-height: 0.88;
+    letter-spacing: -0.015em;
+    padding-right: 0.08em;
+    margin-right: -0.08em;
+    transform-origin: 50% 85%;
+  }
+  .hero-swoosh {
+    display: block;
+    width: min(86%, 440px);
+    height: auto;
+    margin-top: clamp(6px, 0.8vw, 12px);
+    overflow: visible;
+  }
+  .hero-swoosh path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: swoosh-draw 1s var(--ease-out-expo) 0.75s both;
+  }
+  .hero-swoosh path:nth-child(2) {
+    animation-delay: 0.9s;
+  }
+
+  /* Robot voice arcs: sound waves leaving Aegis toward the bubble. */
+  .bot-voice {
+    position: absolute;
+    z-index: 2;
+    left: 16%;
+    top: 12%;
+    width: 0;
+    height: 0;
     color: var(--hero-accent);
+    pointer-events: none;
   }
-  .robot-bubble-sub {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: 4px;
-    font-family: var(--font-geist-mono), monospace;
-    font-size: clamp(7.5px, 0.66vw, 10px);
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: var(--muted);
-    line-height: 1;
+  .bot-voice span {
+    position: absolute;
+    left: -28px;
+    top: -28px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 2.4px solid transparent;
+    border-left-color: currentColor;
+    opacity: 0;
+    animation: bot-voice-arc 1.5s ease-out infinite;
   }
-  .robot-arrow {
-    display: inline-grid;
-    place-items: center;
-    width: 17px;
-    height: 17px;
-    border-radius: 999px;
-    background: var(--hero-accent);
-    color: #fff;
-    box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--hero-accent) 80%, transparent);
-    animation: bot-arrow 1.2s ease-in-out infinite;
+  .bot-voice span:nth-child(2) {
+    animation-delay: 0.5s;
+    color: var(--hero-accent-2);
   }
-  .dark .robot-arrow { color: #1a1016; }
-  /* Phones + tablets: the robot leads the hero at the top of the page. */
+  .bot-voice span:nth-child(3) {
+    animation-delay: 1s;
+  }
+
+  /* Phones + tablets: compact stage above the bubble, robot left / coin right. */
   @media (max-width: 1023px) {
-    .paper-stage { --robot-w: clamp(132px, 41vw, 180px); }
+    .hero-star.st1 { display: none; }
+    .hero-star.st2 { top: 25%; right: 2%; --star-size: 32px; }
+    .hero-star.st3 { left: 3%; bottom: 22%; --star-size: 22px; }
+    .hero-star.st4 { display: none; }
+    .hero-star.st5 { left: 3%; top: 30%; --star-size: 16px; }
+    .hero-say .hero-say-tail {
+      top: -10px;
+      left: min(38%, 170px);
+      right: auto;
+      border-top: 1px solid color-mix(in srgb, var(--hero-accent) 40%, var(--line-strong));
+      border-right: 0;
+      border-left: 1px solid color-mix(in srgb, var(--hero-accent) 40%, var(--line-strong));
+      border-radius: 6px 0 0 0;
+      background: color-mix(in srgb, var(--surface) 95%, var(--hero-accent) 5%);
+      box-shadow: -5px -5px 12px -5px rgba(0, 0, 0, 0.22);
+      transform: rotate(45deg);
+    }
+    .hero-title {
+      font-size: clamp(54px, 15.4vw, 92px);
+    }
+    .hero-scene {
+      --coin-size: clamp(62px, 17vw, 84px);
+      --robot-w: clamp(112px, 30vw, 140px);
+      --patrol-distance: clamp(5px, 1.6vw, 10px);
+      height: 172px;
+    }
+    .hero-coin {
+      top: 3%;
+      right: 7%;
+    }
+    .bot-voice {
+      left: 24%;
+      top: 11%;
+      transform: none;
+    }
   }
-  @media (max-width: 640px) {
-    .hero-runway { --lane-pad: 10px; }
-    .robot-speech { margin-left: -5px; margin-top: 10px; padding: 0.46rem 0.7rem 0.5rem 0.78rem; border-radius: 0.95rem; }
-    .robot-speech-tail { bottom: 14px; }
-    .robot-bubble-title { font-size: 15px; }
-    .robot-bubble-kicker { font-size: 8.5px; }
-    .robot-bubble-sub { font-size: 8px; }
-    .robot-arrow { width: 15px; height: 15px; }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .hero-scene {
+      --coin-size: clamp(88px, 12vw, 112px);
+      --robot-w: clamp(132px, 20vw, 150px);
+      height: 224px;
+    }
+    .hero-coin {
+      top: 2%;
+      right: 5%;
+    }
+  }
+  /* Desktop: runway lower-left, GitHub coin orbiting top-right. */
+  @media (min-width: 1024px) {
+    .hero-scene {
+      --coin-size: clamp(150px, 13vw, 196px);
+      --robot-w: clamp(172px, 15.4vw, 230px);
+      --patrol-distance: clamp(10px, 1.5vw, 22px);
+      height: clamp(350px, 30vw, 420px);
+    }
+    .hero-coin {
+      top: 4%;
+      right: 4%;
+    }
+    .hero-scene .hero-runway {
+      left: 2%;
+      right: 24%;
+    }
   }
   .slogan-box::before {
     content: "";
@@ -2103,6 +2273,7 @@
     margin: -4.5px 0 0 -4.5px;
     border-radius: 50%;
     box-shadow: 0 0 12px currentColor;
+    transform: rotate(calc(var(--i, 0) * 45deg)) translateY(calc(var(--coin-size, 90px) * -0.78));
   }
 
   /* Cloth-flag wave along the top edge of the dark band. */
@@ -2208,6 +2379,33 @@
   0%, 100% { transform: perspective(1400px) rotateX(calc(0deg + var(--rx, 0deg))) rotateY(calc(-3.5deg + var(--ry, 0deg))) translateY(0); }
   50% { transform: perspective(1400px) rotateX(calc(1.6deg + var(--rx, 0deg))) rotateY(calc(3.5deg + var(--ry, 0deg))) translateY(-7px); }
 }
+@keyframes hero-star-pulse {
+  from { transform: rotate(-6deg) scale(0.88); opacity: 0.55; }
+  to { transform: rotate(8deg) scale(1.08); opacity: 1; }
+}
+@keyframes ember-rise {
+  0% { transform: translate3d(0, 0, 0) rotate(-30deg) scale(0.7); opacity: 0; }
+  12% { opacity: 0.9; }
+  65% { opacity: 0.45; }
+  100% { transform: translate3d(38px, -420px, 0) rotate(-30deg) scale(1.1); opacity: 0; }
+}
+@keyframes hero-orbit-pulse {
+  from { transform: rotate(-11deg) scale(0.97); opacity: 0.6; }
+  to { transform: rotate(-6deg) scale(1.03); opacity: 1; }
+}
+@keyframes voice-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes swoosh-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes bot-voice-arc {
+  0% { transform: scale(0.32); opacity: 0; }
+  22% { opacity: 0.85; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
 @keyframes robot-patrol {
   from { transform: translate3d(calc(-50% - var(--patrol-distance, 24px)), 0, 0); }
   to { transform: translate3d(calc(-50% + var(--patrol-distance, 24px)), 0, 0); }
@@ -2275,18 +2473,6 @@
 @keyframes bot-spark {
   0%, 100% { transform: scale(0.45) rotate(0deg); opacity: 0.25; }
   50% { transform: scale(1.05) rotate(40deg); opacity: 1; }
-}
-@keyframes bot-bubble {
-  0%, 100% { transform: translateY(0) rotate(-1.8deg); }
-  50% { transform: translateY(-6px) rotate(1.2deg); }
-}
-@keyframes bot-arrow {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(3px); }
-}
-@keyframes bot-dot {
-  0%, 100% { transform: scale(1); opacity: 0.85; }
-  50% { transform: scale(1.35); opacity: 1; }
 }
 @keyframes liquid-sheen {
   0%, 48% { transform: translateX(-140%); }

@@ -26,13 +26,56 @@ function overlaps(a: Rect, b: Rect) {
 }
 
 test.describe("dashboard", () => {
-  test("renders the slogan, live count and real content", async ({ page }) => {
+  test("renders the poster slogan, live count and real content", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Find best");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("better.");
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toBeVisible();
+    await expect(h1).toContainText(/hunt your repo/i);
+    await expect(h1).toContainText("HUNT");
+    await expect(h1).toContainText("Repo");
+    const say = page.locator(".hero-say");
+    await expect(say).toContainText("Aegis says");
+    await expect(say).toContainText("No GitHub needed");
+    await expect(page.getByRole("link", { name: /Built for beginners/i })).toBeVisible();
     await expect(page.getByText(/\d[\d,]* repositories/).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /Find your category/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /directory/i }).first()).toBeVisible();
+    // The hero pairs Aegis with the moving GitHub coin and voiceless bubble tail.
+    await expect(page.locator(".hero-say-tail")).toBeAttached();
+    await expect(page.locator(".bot-voice span")).toHaveCount(3);
+    await expect(page.locator(".hero-scene .robot-art")).toBeVisible();
+    await expect(page.locator(".hero-scene .hero-coin .coin")).toBeVisible();
+  });
+
+  test("dashboard keeps the trimmed tour without Most starred or Rising stars", async ({ page }) => {
+    await page.goto("/");
+    const main = page.locator("main");
+    await expect(main.getByRole("heading", { name: "Trending repositories" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Recently updated" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Beginner-friendly picks" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: /Most starred/i })).toHaveCount(0);
+    await expect(main.getByRole("heading", { name: /Rising stars/i })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: /Most starred/i })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: /Rising stars/i })).toHaveCount(0);
+    // Trending stays "Trending repositories" with only the three live tabs.
+    const tabs = main.locator(".tab-liquid a");
+    await expect(tabs).toHaveCount(3);
+    await expect(tabs).toContainText(["Trending", "Recently updated", "Beginner friendly"]);
+  });
+
+  test("About is trimmed to four info cards and four beginner-first FAQs", async ({ page }) => {
+    await page.goto("/about");
+    const main = page.locator("main");
+    await expect(main.locator("div.stagger > section.funky-card")).toHaveCount(4);
+    for (const title of ["What RepoHunt does", "Why it was created", "How information is collected", "Privacy and safety"]) {
+      await expect(main.getByRole("heading", { name: title, level: 2 })).toBeVisible();
+    }
+    await expect(main.getByText("Who it helps", { exact: true })).toHaveCount(0);
+    await expect(main.getByText("How discovery works", { exact: true })).toHaveCount(0);
+    const faq = main.locator("details");
+    await expect(faq).toHaveCount(4);
+    await expect(faq.first()).toContainText("Do I need to know GitHub to use RepoHunt?");
+    await expect(main.getByText(/Rising stars/i)).toHaveCount(0);
   });
 
   test("hero search button stays inside the field, on the right", async ({ page }) => {
@@ -75,7 +118,10 @@ test.describe("dashboard", () => {
     await page.goto("/");
     const patrol = page.locator(".robot-patrol");
     await expect(patrol).toBeAttached();
-    await expect(page.locator(".robot-speech")).toContainText("Hunt your repo");
+    await expect(page.locator(".hero-say")).toContainText("Aegis says");
+    await expect(page.locator(".hero-say")).toContainText("HUNT");
+    await expect(page.locator(".hero-say")).toContainText("Repo");
+    await expect(page.locator(".bot-voice span")).toHaveCount(3);
     await expect(page.locator(".robot-patrol svg.robot-art")).toBeAttached();
     // full humanoid mech: head/eyes, arc reactor torso, pelvis, both arms + legs, layered pauldrons, crest/ear lights
     for (const part of [
@@ -123,20 +169,26 @@ test.describe("dashboard", () => {
     expect(Math.abs(x2 - x1), "patrol keeps moving inside its runway").toBeGreaterThan(0.5);
   });
 
-  test("hero animations run: slogan box, GitHub coin, bubble and arrow", async ({ page }) => {
+  test("hero animations run: speech bubble, GitHub coin, orbit, stars, voice and swoosh", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" }); // OS hint must not blank the site
     await page.goto("/");
     const running = await page.evaluate(() => {
       const sels = [
         ".slogan-box",
         ".slogan-box::before",
+        ".slogan-box::after",
         ".slogan-box .spark",
         ".slogan-sheen::before",
+        ".hero-swoosh path",
+        ".hero-say-wave span",
+        ".hero-star.st1",
+        ".hero-ember",
+        ".hero-orbit",
         ".coin",
         ".coin-float",
         ".coin-aura",
-        ".robot-speech",
-        ".robot-arrow",
+        ".ring-carousel",
+        ".bot-voice span",
         ".robot-bob",
         ".robot-art .bot-leg-l",
         ".robot-art .bot-arm-wave",
@@ -157,19 +209,26 @@ test.describe("dashboard", () => {
       expect(r.name, `${r.sel} animation`).not.toBe("none");
       expect(r.state, `${r.sel} must be running`).toBe("running");
     }
-    // actual motion: coin, slogan box and bubble transforms change over time
+    // actual motion: coin, voice bars, bubble, robot and dot ring all change over time
     const snap = () =>
       page.evaluate(() => ({
         coin: getComputedStyle(document.querySelector(".coin")!).transform,
-        bubble: getComputedStyle(document.querySelector(".robot-speech")!).transform,
+        voice: getComputedStyle(document.querySelector(".hero-say-wave span")!).transform,
         box: getComputedStyle(document.querySelector(".slogan-box")!).transform,
+        robot: getComputedStyle(document.querySelector(".robot-bob")!).transform,
+        ring: getComputedStyle(document.querySelector(".ring-carousel")!).transform,
       }));
-    const a = await snap();
-    await page.waitForTimeout(700);
-    const b = await snap();
-    expect(b.coin, "coin spins").not.toBe(a.coin);
-    expect(b.bubble, "speech bubble floats").not.toBe(a.bubble);
-    expect(b.box, "slogan box breathes").not.toBe(a.box);
+    const snaps = [await snap()];
+    for (let i = 0; i < 3; i++) {
+      await page.waitForTimeout(260);
+      snaps.push(await snap());
+    }
+    const moved = (key: keyof (typeof snaps)[number]) => snaps.some((s) => s[key] !== snaps[0]![key]);
+    expect(moved("coin"), "coin spins").toBe(true);
+    expect(moved("voice"), "voice bars pulse").toBe(true);
+    expect(moved("box"), "speech bubble breathes").toBe(true);
+    expect(moved("robot"), "Aegis bobs").toBe(true);
+    expect(moved("ring"), "dot ring carousel turns").toBe(true);
   });
 });
 
@@ -387,6 +446,10 @@ test.describe("theme and motion", () => {
     expect(patrol).toEqual({ name: "robot-patrol", state: "running" });
     await expect(page.locator(".coin")).toHaveCSS("animation-name", "coin-spin");
     await expect(page.locator(".slogan-box")).toHaveCSS("animation-name", "box-breathe");
+    await expect(page.locator(".hero-say-wave span").first()).toHaveCSS("animation-name", "voice-bar");
+    await expect(page.locator(".bot-voice span").first()).toHaveCSS("animation-name", "bot-voice-arc");
+    await expect(page.locator(".hero-star.st1")).toHaveCSS("animation-name", "hero-star-pulse");
+    await expect(page.locator(".hero-swoosh path").first()).toHaveCSS("animation-name", "swoosh-draw");
   });
 
   test("header motion toggle pauses every animation, keeps content visible and persists", async ({ page }) => {
@@ -398,10 +461,19 @@ test.describe("theme and motion", () => {
     expect(await page.evaluate(() => localStorage.getItem("repohunt:motion"))).toBe("off");
     await expect(page.locator(".robot-patrol")).toHaveCSS("animation-name", "none");
     await expect(page.locator(".slogan-box")).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".hero-say-wave span").first()).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".bot-voice span").first()).toHaveCSS("animation-name", "none");
     // Anything GSAP/ScrollTrigger was holding back must be fully visible while paused.
     await expect(page.locator("[data-reveal]").first()).toHaveCSS("opacity", "1");
     await expect(page.locator("[data-reveal-group] > *").first()).toHaveCSS("opacity", "1");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Hidden-until-animated hero pieces fall back to a visible base state when paused.
+    await expect(page.locator(".hero-title .rl").first()).toBeVisible();
+    await expect(page.locator(".hero-title .rl").first()).toHaveCSS("opacity", "1");
+    const swooshOffset = await page.locator(".hero-swoosh path").first().evaluate((el) => parseFloat(getComputedStyle(el).strokeDashoffset));
+    expect(swooshOffset, "underline stays drawn when motion is paused").toBe(0);
+    const sayBox = (await page.locator(".hero-say").boundingBox())!;
+    expect(sayBox.height).toBeGreaterThan(100);
 
     await page.reload();
     await expect(html).toHaveClass(/motion-off/);
@@ -475,7 +547,7 @@ test.describe("mobile", () => {
     expect(box.x + box.width).toBeLessThanOrEqual(391);
   });
 
-  test("Aegis leads the hero fully inside the first mobile viewport", async ({ page }) => {
+  test("Aegis, coin and speech bubble lead the first mobile viewport", async ({ page }) => {
     await page.goto("/");
     const art = page.locator(".robot-art");
     await expect(art).toBeVisible();
@@ -484,14 +556,31 @@ test.describe("mobile", () => {
     expect(box.y + box.height).toBeLessThanOrEqual(844);
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);
-    // The desktop coin tube is hidden on phones, and the mascot sits above the headline.
-    await expect(page.locator(".glass-tube")).toBeHidden();
+    // The old desktop coin tube is gone; the coin shares the compact stage with Aegis.
+    await expect(page.locator(".glass-tube")).toHaveCount(0);
+    const coin = (await page.locator(".hero-coin .coin").boundingBox())!;
+    expect(coin.x).toBeGreaterThanOrEqual(0);
+    expect(coin.x + coin.width).toBeLessThanOrEqual(390);
+    expect(coin.y + coin.height).toBeLessThanOrEqual(844);
+    // Aegis leads: the mascot and coin stage sit above the headline bubble.
     const slogan = (await page.locator(".slogan-box").boundingBox())!;
     expect(box.y + box.height).toBeLessThan(slogan.y);
-    // The speech bubble is inside the viewport too.
-    const speech = (await page.locator(".robot-speech").boundingBox())!;
+    const scene = (await page.locator(".hero-scene").boundingBox())!;
+    // The breathing bubble can lift a few px above its layout box; Aegis still clears it by more.
+    expect(scene.y + scene.height).toBeLessThanOrEqual(slogan.y + 10);
+    // The bubble, its breath marks, search and CTAs are inside the viewport too.
+    const speech = (await page.locator(".hero-say").boundingBox())!;
     expect(speech.x).toBeGreaterThanOrEqual(0);
     expect(speech.x + speech.width).toBeLessThanOrEqual(390);
+    await expect(page.locator(".hero-say")).toContainText("HUNT");
+    await expect(page.locator(".hero-say")).toContainText("Repo");
+    await expect(page.locator(".bot-voice span")).toHaveCount(3);
+    await expect(page.locator('form[role="search"]')).toBeVisible();
+    await expect(page.locator(".hero-copy a.btn-primary")).toBeVisible();
+    // The whole hero copy, freshness line included, clears the fixed bottom dock on load.
+    const dock = (await page.getByRole("navigation", { name: "Main" }).last().boundingBox())!;
+    const copy = (await page.locator(".hero-copy").boundingBox())!;
+    expect(copy.y + copy.height).toBeLessThanOrEqual(dock.y);
   });
 
   test("search dialog is on-screen and has a visible close button", async ({ page }) => {

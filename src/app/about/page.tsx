@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, Compass, Database, GraduationCap, HelpCircle, Layers, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Compass, GraduationCap, HelpCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { PageHeader, SectionHeader } from "@/components/ui";
 import { AboutGuide } from "@/components/about-guide";
 import { CATEGORIES, CATEGORY_GROUPS } from "@/data/categories";
@@ -14,78 +14,52 @@ const SECTIONS: { icon: React.ReactNode; title: string; body: React.ReactNode }[
     title: "What RepoHunt does",
     body: (
       <>
-        RepoHunt helps you find useful open-source repositories and developer tools on GitHub. It organises them into {CATEGORIES.length} plain-English categories across{" "}
-        {CATEGORY_GROUPS.length} areas ({CATEGORY_GROUPS.join(", ")}) so you can quickly see what exists for frontend, backend, databases, security, testing, AI development
-        and more.
+        RepoHunt is a plain-English map of GitHub, made for beginners and anyone who has never used GitHub before. It organises repositories into {CATEGORIES.length}{" "}
+        categories across {CATEGORY_GROUPS.length} areas ({CATEGORY_GROUPS.join(", ")}) and explains what each one is for, so you can see what exists for frontend,
+        backend, databases, security, testing, AI and more without knowing what to search for.
       </>
     ),
   },
   {
     icon: <GraduationCap className="size-5" aria-hidden />,
     title: "Why it was created",
-    body: "GitHub has millions of repositories, and beginners often don't know which ones to trust or even what to search for. RepoHunt makes that first step easier by grouping proven tools, explaining them simply and showing the facts you need to judge them.",
-  },
-  {
-    icon: <Layers className="size-5" aria-hidden />,
-    title: "Who it helps",
-    body: "Beginners and experienced developers, vibe coders, hackathon and coding-competition participants, students building college projects, and anyone building websites, SaaS products or apps.",
-  },
-  {
-    icon: <Database className="size-5" aria-hidden />,
-    title: "How discovery works",
-    body: (
-      <>
-        Each category and subcategory has GitHub search queries (for example <code className="rounded bg-surface-2 px-1 font-mono text-xs">topic:react</code> or{" "}
-        <code className="rounded bg-surface-2 px-1 font-mono text-xs">topic:vector-database</code>) combined with quality filters: not a fork, not archived, a minimum number of
-        stars, and code activity within the last 18 months. Separate queries look for newly created repositories so new projects keep appearing. Results are deduplicated by
-        GitHub&apos;s unique repository ID, and one repository can belong to several categories.
-      </>
-    ),
+    body: "GitHub has millions of repositories, and beginners often don't know which ones to trust or even what to search for. RepoHunt makes that first step easier by grouping proven tools, explaining them simply and showing the licence, last code push and warnings you need to judge them.",
   },
   {
     icon: <Sparkles className="size-5" aria-hidden />,
     title: "How information is collected",
     body: (
       <>
-        All data comes from the official GitHub REST and GraphQL APIs. Nothing is scraped or invented. Metadata is stored in a local database and refreshed periodically (every
-        6 hours by default, with a full discovery sweep daily), and every page shows when the data was last refreshed. If GitHub&apos;s rate limit is reached, RepoHunt keeps
-        showing the cached data and says so.
-        <span className="mt-2 block">
-          <strong>Trending</strong> is calculated only from RepoHunt&apos;s own daily star snapshots. GitHub does not publish star history, so trending fills in as snapshots
-          build up. <strong>Rising stars</strong> is a different measure (stars per day since the repository was created) and is labelled as such.{" "}
-          <strong>Beginner-friendly</strong> is shown only when there is evidence: an open-source license, a README with an installation or getting-started section, a
-          description, and a code push within the last year.
-        </span>
+        All data comes from the official GitHub REST and GraphQL APIs — nothing is scraped or invented. It is stored locally, refreshed periodically (every 6 hours by default,
+        with a full discovery sweep daily), and every page shows when it was last refreshed.{" "}
+        <strong>Trending</strong> is calculated from RepoHunt&apos;s own daily star snapshots. <strong>Beginner-friendly</strong> is shown only when there is evidence: an
+        open-source licence, a README with an installation or getting-started section, a description, and a code push within the last year.
       </>
     ),
   },
   {
     icon: <ShieldCheck className="size-5" aria-hidden />,
     title: "Privacy and safety",
-    body: "There are no accounts, no tracking and no analytics. Bookmarks stay in your browser's local storage. Download ZIP links point to GitHub's official source archives, and nothing is ever run automatically. A popular repository is not automatically a safe one, so always review code and read the license before using it.",
+    body: "There are no accounts, no tracking and no analytics. Bookmarks stay in your browser's local storage, and Download ZIP links point to GitHub's official archives — nothing is ever run automatically. A popular repository is not automatically safe, so always review the code and read the licence first.",
   },
 ];
 
 const FAQ = [
   {
+    q: "Do I need to know GitHub to use RepoHunt?",
+    a: "No. Categories, repository facts and warnings are written in plain English. You can browse, search and bookmark without an account; you only need GitHub when you decide to download or contribute.",
+  },
+  {
     q: "Is RepoHunt affiliated with GitHub?",
     a: "No. RepoHunt reads public data from the official GitHub API and is not affiliated with, endorsed by or sponsored by GitHub.",
   },
   {
-    q: "Why does a repository appear in more than one category?",
-    a: "A project can genuinely belong to several areas (for example a database driver for Node.js). Deduplication happens per repository, not per category, so the same repository is never listed twice inside one category.",
-  },
-  {
-    q: "Why is Trending empty sometimes?",
-    a: "Trending is measured from RepoHunt's own daily star snapshots. Until enough days have been recorded there is nothing to compare, so the site shows Rising stars instead and labels it plainly.",
-  },
-  {
     q: "Does 'popular' mean 'safe'?",
-    a: "No. Stars measure attention, not quality or safety. Every repository page shows the license, the last code push and warnings such as archived or missing licence so you can make your own call.",
+    a: "No. Stars measure attention, not quality or safety. Check the licence, the last code push and the README before you use anything.",
   },
   {
-    q: "Can I use this offline?",
-    a: "The catalogue lives in a local database. Once collected, every page renders from that store, so browsing and searching keep working even when GitHub is unreachable.",
+    q: "Why does a repository appear in more than one category?",
+    a: "A project can genuinely belong to several areas (for example a database driver for Node.js). The same repository is never listed twice inside one category.",
   },
 ];
 
@@ -99,7 +73,7 @@ export default function AboutPage() {
             A field guide, <span className="font-serif font-normal italic text-accent-grad">not a leaderboard</span>.
           </>
         }
-        description="RepoHunt explains what each area of open source is for, then shows you the strongest repositories in it with the facts you need to judge them."
+        description="A plain-English guide to open source for beginners and anyone who has never used GitHub before. RepoHunt explains what each area is for, then shows the strongest active repositories with the facts you need to judge them."
       >
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/repos" className="btn-primary group inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold">

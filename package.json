@@ -1,0 +1,45 @@
+{
+  "name": "repohunt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Discover GitHub repositories. Build better software.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:report": "playwright show-report",
+    "collect": "tsx scripts/collect.ts",
+    "refresh": "tsx scripts/refresh.ts",
+    "readmes": "tsx scripts/readmes.ts",
+    "db:stats": "tsx scripts/stats.ts",
+    "security:secrets": "tsx scripts/check-secrets.ts"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.31",
+    "lucide-react": "^1.93.0",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

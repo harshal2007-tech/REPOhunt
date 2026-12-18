@@ -1,0 +1,18 @@
+node_modules/
+.next/
+out/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+
+# Playwright
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# Local data and secrets — never commit
+data/*.db-*
+!data/repohunt.db
+.env
+.env.*
+!.env.example

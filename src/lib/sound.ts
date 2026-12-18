@@ -15,7 +15,8 @@ export type SoundName = "click" | "hover" | "toggle" | "pop" | "success" | "erro
 let ctx: AudioContext | null = null;
 let muted = false;
 try {
-  muted = (typeof localStorage !== "undefined" && localStorage.getItem("repohunt:muted")) === "1";
+  // `window` guard: Node exposes an experimental `localStorage` global on the server.
+  muted = (typeof window !== "undefined" && window.localStorage.getItem("repohunt:muted")) === "1";
 } catch {
   /* private mode etc. */
 }

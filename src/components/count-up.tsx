@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useMotionOn } from "@/lib/motion";
 
 function compact(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1)}M`;
@@ -12,10 +13,14 @@ function compact(n: number): string {
 export function CountUp({ value, short = false }: { value: number; short?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [n, setN] = useState(value);
+  const motionOn = useMotionOn();
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || !value || !motionOn) {
+      setN(value);
+      return;
+    }
     let raf = 0;
     const io = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) return;
@@ -34,7 +39,7 @@ export function CountUp({ value, short = false }: { value: number; short?: boole
       io.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [value]);
+  }, [value, motionOn]);
 
   return (
     <span ref={ref} className="tabular-nums">

@@ -71,11 +71,76 @@ test.describe("dashboard", () => {
     await expect(page.getByText(/Results for/)).toBeVisible();
   });
 
-  test("full-body robot patrols the hero with its hunt message", async ({ page }) => {
+  test("full-body Scout mascot patrols left → right with its hunt bubble", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".robot-patrol")).toBeAttached();
+    const patrol = page.locator(".robot-patrol");
+    await expect(patrol).toBeAttached();
     await expect(page.locator(".robot-speech")).toContainText("Hunt your repo");
-    await expect(page.locator(".robot-patrol svg")).toBeAttached();
+    await expect(page.locator(".robot-patrol svg.robot-art")).toBeAttached();
+    // full body: face/eyes, torso badge, both legs, waving arm, magnifier, tail, ears
+    for (const part of [".bot-eyes", ".bot-star", ".bot-leg-l", ".bot-leg-r", ".bot-arm-wave", ".bot-arm-glass", ".bot-tail"]) {
+      await expect(page.locator(part)).toBeAttached();
+    }
+    const anim = await patrol.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { name: cs.animationName, state: cs.animationPlayState };
+    });
+    expect(anim.name).toBe("robot-patrol");
+    expect(anim.state).toBe("running");
+    // rolls continuously toward the right
+    const x1 = (await patrol.boundingBox())!.x;
+    await page.waitForTimeout(500);
+    const x2 = (await patrol.boundingBox())!.x;
+    expect(x2, "patrol moves left → right").toBeGreaterThan(x1);
+  });
+
+  test("hero animations run: slogan box, GitHub coin, bubble and arrow", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // OS hint must not blank the site
+    await page.goto("/");
+    const running = await page.evaluate(() => {
+      const sels = [
+        ".slogan-box",
+        ".slogan-box::before",
+        ".slogan-box .spark",
+        ".slogan-sheen::before",
+        ".coin",
+        ".coin-float",
+        ".coin-aura",
+        ".robot-speech",
+        ".robot-arrow",
+        ".robot-bob",
+        ".robot-art .bot-leg-l",
+        ".robot-art .bot-arm-wave",
+        ".hero-runway::before",
+      ];
+      return sels.map((sel) => {
+        const idx = sel.indexOf("::");
+        const pseudo = idx >= 0 ? sel.slice(idx) : null;
+        const base = idx >= 0 ? sel.slice(0, idx) : sel;
+        const el = document.querySelector(base);
+        if (!el) return { sel, name: null, state: null };
+        const cs = getComputedStyle(el, pseudo);
+        return { sel, name: cs.animationName, state: cs.animationPlayState };
+      });
+    });
+    for (const r of running) {
+      expect(r.name, `${r.sel} must have an animation`).toBeTruthy();
+      expect(r.name, `${r.sel} animation`).not.toBe("none");
+      expect(r.state, `${r.sel} must be running`).toBe("running");
+    }
+    // actual motion: coin, slogan box and bubble transforms change over time
+    const snap = () =>
+      page.evaluate(() => ({
+        coin: getComputedStyle(document.querySelector(".coin")!).transform,
+        bubble: getComputedStyle(document.querySelector(".robot-speech")!).transform,
+        box: getComputedStyle(document.querySelector(".slogan-box")!).transform,
+      }));
+    const a = await snap();
+    await page.waitForTimeout(700);
+    const b = await snap();
+    expect(b.coin, "coin spins").not.toBe(a.coin);
+    expect(b.bubble, "speech bubble floats").not.toBe(a.bubble);
+    expect(b.box, "slogan box breathes").not.toBe(a.box);
   });
 });
 
@@ -252,11 +317,81 @@ test.describe("theme and motion", () => {
     expect(await page.evaluate(() => localStorage.getItem("repohunt:theme"))).toBe(wasDark ? "light" : "dark");
   });
 
-  test("reduced motion does not hide content", async ({ page }) => {
+  test("OS reduced-motion does not blank the site or stop its animations", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("article").first()).toBeVisible();
+    const patrol = await page.locator(".robot-patrol").evaluate((el) => ({
+      name: getComputedStyle(el).animationName,
+      state: getComputedStyle(el).animationPlayState,
+    }));
+    expect(patrol).toEqual({ name: "robot-patrol", state: "running" });
+    await expect(page.locator(".coin")).toHaveCSS("animation-name", "coin-spin");
+    await expect(page.locator(".slogan-box")).toHaveCSS("animation-name", "box-breathe");
+  });
+
+  test("header motion toggle pauses every animation, keeps content visible and persists", async ({ page }) => {
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(page.locator(".robot-patrol")).toHaveCSS("animation-name", "robot-patrol");
+    await page.getByRole("button", { name: "Pause animations" }).click();
+    await expect(html).toHaveClass(/motion-off/);
+    expect(await page.evaluate(() => localStorage.getItem("repohunt:motion"))).toBe("off");
+    await expect(page.locator(".robot-patrol")).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".slogan-box")).toHaveCSS("animation-name", "none");
+    // Anything GSAP/ScrollTrigger was holding back must be fully visible while paused.
+    await expect(page.locator("[data-reveal]").first()).toHaveCSS("opacity", "1");
+    await expect(page.locator("[data-reveal-group] > *").first()).toHaveCSS("opacity", "1");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    await page.reload();
+    await expect(html).toHaveClass(/motion-off/);
+    await expect(page.locator(".robot-patrol")).toHaveCSS("animation-name", "none");
+    await expect(page.locator("[data-reveal]").first()).toHaveCSS("opacity", "1");
+
+    await page.getByRole("button", { name: "Resume animations" }).click();
+    await expect(html).not.toHaveClass(/motion-off/);
+    await expect(page.locator(".robot-patrol")).toHaveCSS("animation-name", "robot-patrol");
+    expect(await page.evaluate(() => localStorage.getItem("repohunt:motion"))).toBe("on");
+  });
+
+  test("button clicks play synthesized sound and the mute toggle silences it", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __oscStarts?: number };
+      w.__oscStarts = 0;
+      const Ctor =
+        window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (Ctor) {
+        const orig = Ctor.prototype.createOscillator;
+        Ctor.prototype.createOscillator = function (this: AudioContext) {
+          const osc = orig.call(this);
+          const start = osc.start.bind(osc);
+          osc.start = ((...args: Parameters<OscillatorNode["start"]>) => {
+            w.__oscStarts = (w.__oscStarts ?? 0) + 1;
+            return start(...args);
+          }) as typeof osc.start;
+          return osc;
+        };
+      }
+    });
+    // Sound must work even when the OS asks for reduced motion.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const categories = page.getByRole("button", { name: "Categories" });
+    await categories.click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __oscStarts: number }).__oscStarts)).toBeGreaterThan(0);
+
+    await page.getByRole("button", { name: /Mute sound effects/i }).click();
+    await expect(page.getByRole("button", { name: /Enable sound effects/i })).toBeVisible();
+    const before = await page.evaluate(() => (window as unknown as { __oscStarts: number }).__oscStarts);
+    await categories.click();
+    await page.waitForTimeout(350);
+    expect(await page.evaluate(() => (window as unknown as { __oscStarts: number }).__oscStarts)).toBe(before);
+
+    // Unmuting plays the switch-on chirp.
+    await page.getByRole("button", { name: /Enable sound effects/i }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __oscStarts: number }).__oscStarts)).toBeGreaterThan(before);
   });
 });
 

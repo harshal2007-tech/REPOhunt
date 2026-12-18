@@ -11,18 +11,21 @@ import { useEffect, useRef } from "react";
  *  - `--sy`          → scroll position, used by `.parallax-*` layers
  *  - a soft monochrome light that follows the cursor (Animata-style)
  *
- * rAF-batched, pointer-fine only, and completely inert under
- * `prefers-reduced-motion: reduce`.
+ * rAF-batched, pointer-fine only, and follows the site motion toggle
+ * (paused when `<html>` carries `.motion-off`).
  */
+import { useMotionOn } from "@/lib/motion";
+
 const MAX_CARD_TILT = 2.6;
 const MAX_PLAQUE_TILT = 1.6;
 
 export function SpotlightTracker() {
   const lightRef = useRef<HTMLSpanElement>(null);
   const trailRef = useRef<HTMLSpanElement>(null);
+  const motionOn = useMotionOn();
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!motionOn) return;
     if (!window.matchMedia("(pointer: fine)").matches) return;
 
     const root = document.documentElement;
@@ -187,7 +190,7 @@ export function SpotlightTracker() {
       reset(hovered);
       resetMagnet();
     };
-  }, []);
+  }, [motionOn]);
 
   return (
     <>

@@ -5,8 +5,8 @@ import { useSyncExternalStore } from "react";
 
 const KEY = "repohunt:theme";
 
-/** Runs before paint (inline, nonce'd) so there is no light/dark flash. */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${KEY}');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+/** Runs before paint (inline, nonce'd) so there is no theme/motion flash. */
+export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${KEY}');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);if(localStorage.getItem('repohunt:motion')==='off')document.documentElement.classList.add('motion-off');}catch(e){}})();`;
 
 function subscribe(cb: () => void) {
   const obs = new MutationObserver(cb);

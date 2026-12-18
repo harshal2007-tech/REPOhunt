@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useMotionOn } from "@/lib/motion";
 
 /**
  * ASCII preloader — a quick, character-based splash (Animata "kinetic loader"
  * style). It is purely decorative (`aria-hidden`, `pointer-events-none`), caps
- * itself at ~900ms, and stays completely out of the way under reduced motion.
+ * itself at ~900ms, and gets out of the way immediately when motion is paused.
  * Content underneath is never blocked.
  */
 
@@ -21,12 +22,15 @@ export function AsciiPreloader() {
   const [frame, setFrame] = useState(0);
   const [done, setDone] = useState(false);
   const [gone, setGone] = useState(false);
+  const motionOn = useMotionOn();
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!motionOn) {
+      setDone(true);
       setGone(true);
       return;
     }
+    if (gone) return;
     const started = Date.now();
     const id = setInterval(() => {
       const t = Date.now() - started;
@@ -38,7 +42,9 @@ export function AsciiPreloader() {
       }
     }, 60);
     return () => clearInterval(id);
-  }, []);
+    // Run once on mount; the header motion toggle is handled by the branch above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [motionOn]);
 
   if (gone) return null;
 

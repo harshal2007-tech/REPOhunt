@@ -9,8 +9,10 @@ import * as THREE from "three";
  * decoration for its own sake — alpha is kept low so type always wins.
  *
  * Pauses off-screen, caps pixel ratio, disposes everything on unmount, and
- * renders nothing under `prefers-reduced-motion`.
+ * stops when the user pauses motion from the header toggle.
  */
+
+import { useMotionOn } from "@/lib/motion";
 
 const VERT = /* glsl */ `
 void main() {
@@ -88,11 +90,12 @@ void main() {
 
 export function HeroShader() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const motionOn = useMotionOn();
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!motionOn) return;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -174,7 +177,7 @@ export function HeroShader() {
       material.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [motionOn]);
 
   return <canvas ref={ref} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden />;
 }

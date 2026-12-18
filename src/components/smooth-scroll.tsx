@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { useMotionOn } from "@/lib/motion";
 
 /**
  * Smooth scrolling + scroll-driven animation, wired together the documented way:
@@ -12,8 +13,8 @@ import Lenis from "lenis";
  * synced to Lenis, and lag smoothing is off so scrubbed motion never drifts.
  *
  * Reveals are applied with GSAP only (never in CSS), so content is fully visible
- * when JavaScript or GSAP fails. Everything is inert under
- * `prefers-reduced-motion: reduce`.
+ * when JavaScript or GSAP fails. Motion is on by default and can be paused from
+ * the header toggle (`.motion-off` on <html>), which keeps all content visible.
  *
  * Attributes used across the site:
  *  - `data-reveal`        single element rises/fades in
@@ -25,10 +26,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function SmoothScroll() {
   const pathname = usePathname();
+  const motionOn = useMotionOn();
 
   /* ── Lenis lifecycle (once) ── */
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!motionOn) return;
 
     const lenis = new Lenis({ autoRaf: false, lerp: 0.09, anchors: true });
     lenis.on("scroll", ScrollTrigger.update);
@@ -41,11 +43,11 @@ export function SmoothScroll() {
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
-  }, []);
+  }, [motionOn]);
 
   /* ── Scroll-triggered reveals (rebuilt per route) ── */
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!motionOn) return;
 
     let ctx: ReturnType<typeof gsap.context> | undefined;
     let raf = 0;
@@ -139,8 +141,9 @@ export function SmoothScroll() {
       window.removeEventListener("load", schedule);
       window.removeEventListener("load", onLoad);
       ctx?.revert();
+      document.documentElement.classList.remove("reveal-ready");
     };
-  }, [pathname]);
+  }, [pathname, motionOn]);
 
   return null;
 }

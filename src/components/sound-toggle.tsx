@@ -7,10 +7,14 @@ import { play, setMuted } from "@/lib/sound";
 const KEY = "repohunt:muted";
 
 function subscribe(cb: () => void) {
-  // Keep the icon in sync with localStorage changes (e.g. other tabs).
+  // Keep the icon in sync in this tab (custom event from setMuted) and others.
   const on = () => cb();
+  window.addEventListener("repohunt:sound", on);
   window.addEventListener("storage", on);
-  return () => window.removeEventListener("storage", on);
+  return () => {
+    window.removeEventListener("repohunt:sound", on);
+    window.removeEventListener("storage", on);
+  };
 }
 
 export function SoundToggle() {

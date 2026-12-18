@@ -6,6 +6,7 @@ import { ArrowRight, Bookmark, Boxes, ChevronDown, Compass, Info, LayoutDashboar
 import { useEffect, useRef, useState } from "react";
 import { CategoryIcon } from "@/components/category-icon";
 import { CommandSearch } from "@/components/command-search";
+import { MotionToggle } from "@/components/motion-toggle";
 import { SoundToggle } from "@/components/sound-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Logo } from "@/components/logo";
@@ -194,6 +195,7 @@ export function SiteHeader({ counts = {} }: { counts?: Record<string, number> })
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <CommandSearch />
+            <MotionToggle />
             <SoundToggle />
             <ThemeToggle />
             <button

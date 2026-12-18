@@ -1813,33 +1813,187 @@
       radial-gradient(90% 90% at 30% 15%, rgba(255, 255, 255, 0.14), transparent 55%),
       linear-gradient(140deg, rgba(255, 255, 255, 0.07) 0%, color-mix(in srgb, var(--brand) 12%, transparent) 55%, color-mix(in srgb, var(--ember, #ea6a1c) 14%, transparent) 100%);
   }
+  /* ── Hero runway + "Scout" cat-bot mascot ───────────────────────────── */
+  .hero-runway {
+    position: relative;
+    height: clamp(222px, 19.5vw, 276px);
+    margin-top: 0.25rem;
+  }
+  /* Moving dashed route the Scout walks along, left → right. */
+  .hero-runway::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20px;
+    height: 2px;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--hero-accent) 62%, transparent) 0 16px,
+      transparent 16px 30px
+    );
+    -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    opacity: 0.55;
+    animation: runway-dash 1.4s linear infinite;
+  }
+  .hero-runway::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 72%;
+    pointer-events: none;
+    background: radial-gradient(58% 62% at 50% 88%, color-mix(in srgb, var(--hero-accent) 10%, transparent), transparent 72%);
+  }
   .robot-patrol {
-    animation: robot-patrol 26s linear infinite;
+    z-index: 1;
+    animation: robot-patrol 22s linear infinite;
+    animation-delay: -8s;
     will-change: transform;
   }
+  .robot-bob {
+    transform-origin: 50% 94%;
+    animation: bot-bob 0.56s ease-in-out infinite;
+  }
+  .robot-art {
+    display: block;
+    overflow: visible;
+    --bot-1: #b62d4b;
+    --bot-2: #8b1f35;
+    --bot-3: #55101f;
+    --bot-ink: #251a2b;
+    --bot-glow: #e05770;
+    filter: drop-shadow(0 20px 22px color-mix(in srgb, var(--bot-ink) 22%, transparent));
+  }
+  .dark .robot-art {
+    --bot-1: #ff7b93;
+    --bot-2: #e05770;
+    --bot-3: #9a2c46;
+    --bot-ink: #1c1322;
+    --bot-glow: #ff8fa3;
+  }
+  .robot-art .bot-shadow { transform-box: fill-box; transform-origin: center; animation: bot-shadow 0.56s ease-in-out infinite; }
+  .robot-art .bot-tail { transform-box: fill-box; transform-origin: 10% 88%; animation: bot-tail 2.3s ease-in-out infinite; }
+  .robot-art .bot-antenna { transform-box: fill-box; transform-origin: 12% 96%; animation: bot-antenna 3s ease-in-out infinite; }
+  .robot-art .bot-orb { transform-box: fill-box; transform-origin: center; animation: bot-orb 2.2s ease-in-out infinite; }
+  .robot-art .bot-orb-halo { transform-box: fill-box; transform-origin: center; animation: bot-halo 2.2s ease-in-out infinite; }
+  .robot-art .bot-eyes { transform-box: fill-box; transform-origin: center; animation: bot-blink 4.6s ease-in-out infinite; }
+  .robot-art .bot-star,
+  .robot-art .bot-lens-star { transform-box: fill-box; transform-origin: center; animation: bot-star 2.6s ease-in-out infinite; }
+  .robot-art .bot-arm-wave { transform-box: fill-box; transform-origin: 12% 88%; animation: bot-wave 1.7s ease-in-out infinite; }
+  .robot-art .bot-arm-glass { transform-box: fill-box; transform-origin: 92% 90%; animation: bot-glass 1.12s ease-in-out infinite; }
+  .robot-art .bot-leg-l { transform-box: fill-box; transform-origin: 50% 6%; animation: bot-step-l 1.12s ease-in-out infinite; }
+  .robot-art .bot-leg-r { transform-box: fill-box; transform-origin: 50% 6%; animation: bot-step-r 1.12s ease-in-out infinite; }
+  .robot-art .bot-lens-glint { animation: bot-glint 2.8s ease-in-out infinite; }
+  .robot-art .bot-spark { transform-box: fill-box; transform-origin: center; animation: bot-spark 2.6s ease-in-out infinite; }
+  .robot-art .bot-spark.s2 { animation-delay: -0.9s; }
+  .robot-art .bot-spark.s3 { animation-delay: -1.7s; }
+
+  /* Speech bubble riding alongside the Scout. */
   .robot-speech {
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--maroon) 35%, rgba(255, 255, 255, 0.45));
-    background: color-mix(in srgb, var(--surface) 84%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    padding: 0.35rem 0.85rem;
-    font-family: var(--font-geist-mono), monospace;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--fg);
-    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.6);
-    animation: robot-bob 2.6s ease-in-out infinite;
+    position: absolute;
+    left: calc(100% - clamp(12px, 1.6vw, 24px));
+    bottom: 57%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    width: max-content;
+    padding: 0.55rem 0.95rem 0.6rem 1rem;
+    border-radius: 1.1rem;
+    border: 1.5px solid color-mix(in srgb, var(--hero-accent) 72%, var(--line-strong));
+    background: linear-gradient(150deg, color-mix(in srgb, var(--surface) 94%, transparent), color-mix(in srgb, var(--surface) 86%, var(--hero-accent) 7%));
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow:
+      inset 0 1px 0 var(--sheen),
+      0 18px 34px -22px color-mix(in srgb, var(--hero-accent) 70%, rgba(0, 0, 0, 0.55));
+    transform-origin: 8% 86%;
+    animation: bot-bubble 3.4s ease-in-out infinite;
     white-space: nowrap;
   }
-  .robot-bob { animation: robot-bob 1.1s ease-in-out infinite; }
-  .robot-antenna { transform-box: fill-box; transform-origin: 50% 100%; animation: robot-antenna 3.4s ease-in-out infinite; }
-  .robot-core { transform-box: fill-box; transform-origin: center; animation: robot-core 2.2s ease-in-out infinite; }
-  .robot-core-ring { transform-box: fill-box; transform-origin: center; animation: robot-core-ring 2.2s ease-in-out infinite; }
-  .robot-arm-l { transform-box: fill-box; transform-origin: 50% 0%; animation: robot-swing-l 1.1s ease-in-out infinite; }
-  .robot-arm-r { transform-box: fill-box; transform-origin: 50% 0%; animation: robot-swing-r 1.1s ease-in-out infinite; }
-  .robot-leg-l { transform-box: fill-box; transform-origin: 50% 8%; animation: robot-step-l 1.1s ease-in-out infinite; }
-  .robot-leg-r { transform-box: fill-box; transform-origin: 50% 8%; animation: robot-step-r 1.1s ease-in-out infinite; }
+  .robot-speech-tail {
+    position: absolute;
+    left: -7px;
+    bottom: 15px;
+    width: 12px;
+    height: 12px;
+    border-left: 1.5px solid color-mix(in srgb, var(--hero-accent) 72%, var(--line-strong));
+    border-bottom: 1.5px solid color-mix(in srgb, var(--hero-accent) 72%, var(--line-strong));
+    border-bottom-left-radius: 3px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    transform: rotate(45deg);
+  }
+  .robot-bubble-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-geist-mono), monospace;
+    font-size: clamp(8px, 0.7vw, 10px);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.2;
+  }
+  .robot-bubble-kicker::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--hero-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--hero-accent) 22%, transparent);
+    animation: bot-dot 1.6s ease-in-out infinite;
+  }
+  .robot-bubble-title {
+    font-size: clamp(15px, 1.42vw, 21px);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    color: var(--fg);
+  }
+  .robot-bubble-title em {
+    font-family: var(--font-instrument), ui-serif, Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.16em;
+    color: var(--hero-accent);
+  }
+  .robot-bubble-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 4px;
+    font-family: var(--font-geist-mono), monospace;
+    font-size: clamp(7.5px, 0.66vw, 10px);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1;
+  }
+  .robot-arrow {
+    display: inline-grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    background: var(--hero-accent);
+    color: #fff;
+    box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--hero-accent) 80%, transparent);
+    animation: bot-arrow 1.2s ease-in-out infinite;
+  }
+  .dark .robot-arrow { color: #1a1016; }
+  @media (max-width: 640px) {
+    .hero-runway { height: 212px; }
+    .robot-patrol { animation-duration: 17s; }
+    .robot-speech { left: calc(100% - 12px); bottom: 57%; padding: 0.46rem 0.7rem 0.5rem 0.78rem; border-radius: 0.95rem; }
+    .robot-speech-tail { bottom: 14px; }
+    .robot-bubble-title { font-size: 15px; }
+    .robot-bubble-kicker { font-size: 8.5px; }
+    .robot-bubble-sub { font-size: 8px; }
+    .robot-arrow { width: 15px; height: 15px; }
+  }
   .slogan-box::before {
     content: "";
     position: absolute;
@@ -1960,41 +2114,80 @@
   50% { transform: perspective(1400px) rotateX(calc(1.6deg + var(--rx, 0deg))) rotateY(calc(3.5deg + var(--ry, 0deg))) translateY(-7px); }
 }
 @keyframes robot-patrol {
-  from { transform: translateX(-340px); }
-  to { transform: translateX(calc(100vw + 340px)); }
+  from { transform: translate3d(-470px, 0, 0); }
+  to { transform: translate3d(calc(100vw + 40px), 0, 0); }
 }
-@keyframes robot-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+@keyframes runway-dash {
+  to { background-position-x: 30px; }
 }
-@keyframes robot-antenna {
-  0%, 100% { transform: rotate(0deg); }
-  30% { transform: rotate(-9deg); }
-  60% { transform: rotate(7deg); }
+@keyframes bot-bob {
+  0%, 100% { transform: translateY(0) rotate(-1.4deg); }
+  50% { transform: translateY(-6px) rotate(1.4deg); }
 }
-@keyframes robot-core {
+@keyframes bot-step-l {
+  0%, 100% { transform: rotate(16deg) translateY(0); }
+  50% { transform: rotate(-15deg) translateY(-3px); }
+}
+@keyframes bot-step-r {
+  0%, 100% { transform: rotate(-16deg) translateY(-3px); }
+  50% { transform: rotate(15deg) translateY(0); }
+}
+@keyframes bot-wave {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(15deg); }
+}
+@keyframes bot-glass {
+  0%, 100% { transform: rotate(-3.2deg) translateY(0); }
+  50% { transform: rotate(3.2deg) translateY(-2px); }
+}
+@keyframes bot-tail {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes bot-antenna {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes bot-orb {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.16); }
 }
-@keyframes robot-core-ring {
-  0%, 100% { transform: scale(1); opacity: 0.55; }
-  50% { transform: scale(1.4); opacity: 0; }
+@keyframes bot-halo {
+  0%, 100% { transform: scale(0.85); opacity: 0.25; }
+  50% { transform: scale(1.25); opacity: 0.5; }
 }
-@keyframes robot-swing-l {
-  0%, 100% { transform: rotate(12deg); }
-  50% { transform: rotate(-14deg); }
+@keyframes bot-blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94.5% { transform: scaleY(0.1); }
 }
-@keyframes robot-swing-r {
-  0%, 100% { transform: rotate(-12deg); }
-  50% { transform: rotate(14deg); }
+@keyframes bot-star {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+  50% { transform: scale(1.18) rotate(12deg); opacity: 1; }
 }
-@keyframes robot-step-l {
-  0%, 100% { transform: rotate(14deg); }
-  50% { transform: rotate(-10deg); }
+@keyframes bot-shadow {
+  0%, 100% { transform: scaleX(0.92); opacity: 0.2; }
+  50% { transform: scaleX(1.04); opacity: 0.12; }
 }
-@keyframes robot-step-r {
-  0%, 100% { transform: rotate(-14deg); }
-  50% { transform: rotate(10deg); }
+@keyframes bot-spark {
+  0%, 100% { transform: scale(0.45) rotate(0deg); opacity: 0.25; }
+  50% { transform: scale(1.05) rotate(40deg); opacity: 1; }
+}
+@keyframes bot-glint {
+  0% { transform: translate(-18px, -12px); opacity: 0; }
+  40% { opacity: 0.95; }
+  100% { transform: translate(18px, 12px); opacity: 0; }
+}
+@keyframes bot-bubble {
+  0%, 100% { transform: translateY(0) rotate(-1.8deg); }
+  50% { transform: translateY(-6px) rotate(1.2deg); }
+}
+@keyframes bot-arrow {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+@keyframes bot-dot {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.35); opacity: 1; }
 }
 @keyframes liquid-sheen {
   0%, 48% { transform: translateX(-140%); }
@@ -2236,15 +2429,26 @@
   to { transform: translateX(100%); }
 }
 
-/* ═════════════════════════════ a11y ════════════════════════════════════ */
+/* ═════════════════════════════ motion toggle ════════════════════════════ */
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-  html { scroll-behavior: auto; }
-  .cursor-light { display: none; }
-  .parallax-far, .parallax-mid, .parallax-near { transform: none !important; }
+/* Paused from the header toggle. Motion is ON by default for everyone (the
+   OS `prefers-reduced-motion` hint is deliberately not used to blank the site);
+   this class is the single switch that pauses CSS + JS animation and reveals
+   everything that GSAP was holding back. */
+.motion-off *,
+.motion-off *::before,
+.motion-off *::after {
+  animation: none !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+.motion-off .cursor-light,
+.motion-off .trail-layer { display: none !important; }
+.motion-off .parallax-far,
+.motion-off .parallax-mid,
+.motion-off .parallax-near { transform: none !important; }
+.motion-off [data-reveal],
+.motion-off [data-reveal-group] > * {
+  opacity: 1 !important;
+  transform: none !important;
 }

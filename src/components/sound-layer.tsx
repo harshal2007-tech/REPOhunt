@@ -16,8 +16,6 @@ import { play, type SoundName } from "@/lib/sound";
  */
 export function SoundLayer() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented && (e.target as Element | null)?.closest?.("[data-sound]")) return;
       if (e.button !== 0 && e.button !== 1) return;

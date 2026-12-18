@@ -8,6 +8,7 @@ import { Beams, LiveTape } from "@/components/decor";
 import { FreshnessBadge } from "@/components/freshness";
 import { RepoGrid } from "@/components/repo-card";
 import { HeroShader } from "@/components/hero-shader";
+import { ScoutPatrol } from "@/components/scout-robot";
 import { HeroSearch } from "@/components/search-input";
 import { EmptyState, Eyebrow, SectionHeader } from "@/components/ui";
 import { CATEGORIES, categoriesByGroup, getCategory } from "@/data/categories";
@@ -44,58 +45,6 @@ function Letters({ text, base }: { text: string; base: number }) {
 const GITHUB_PATH =
   "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z";
 
-/** Full-body walker bot — the hero's patrolling mascot. Purely decorative. */
-function Robot() {
-  return (
-    <svg width="128" height="170" viewBox="0 0 132 176" fill="none" aria-hidden>
-      {/* antenna */}
-      <g className="robot-antenna">
-        <line x1="66" y1="14" x2="66" y2="3" stroke="var(--maroon)" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="66" cy="1" r="5.5" fill="var(--maroon)" />
-      </g>
-      {/* head */}
-      <rect x="34" y="14" width="64" height="54" rx="18" fill="var(--fg)" stroke="var(--brand)" strokeWidth="2.5" />
-      <g className="mascot-eyes">
-        <circle cx="48" cy="36" r="7" fill="var(--bg)" />
-        <circle cx="84" cy="36" r="7" fill="var(--bg)" />
-        <circle cx="50" cy="34" r="2" fill="var(--maroon)" />
-        <circle cx="86" cy="34" r="2" fill="var(--maroon)" />
-      </g>
-      <path d="M54 52 Q66 61 78 52" stroke="var(--maroon)" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <circle cx="44" cy="50" r="2.5" fill="var(--brand-2)" />
-      <circle cx="88" cy="50" r="2.5" fill="var(--brand-2)" />
-      {/* neck */}
-      <rect x="56" y="68" width="20" height="12" rx="4" fill="var(--fg-2)" />
-      {/* torso */}
-      <rect x="26" y="80" width="80" height="54" rx="20" fill="var(--fg)" stroke="var(--brand)" strokeWidth="2" />
-      <circle className="robot-core-ring" cx="66" cy="106" r="16" fill="none" stroke="var(--maroon)" strokeOpacity="0.35" strokeWidth="2.5" />
-      <circle className="robot-core" cx="66" cy="106" r="11" fill="var(--maroon)" />
-      <circle cx="40" cy="92" r="3" fill="var(--brand-2)" />
-      <circle cx="92" cy="92" r="3" fill="var(--brand-2)" />
-      {/* arms */}
-      <g className="robot-arm-l">
-        <rect x="12" y="84" width="12" height="42" rx="6" fill="var(--fg-2)" />
-        <circle cx="18" cy="130" r="6.5" fill="var(--maroon)" />
-      </g>
-      <g className="robot-arm-r">
-        <rect x="108" y="84" width="12" height="42" rx="6" fill="var(--fg-2)" />
-        <circle cx="114" cy="130" r="6.5" fill="var(--maroon)" />
-      </g>
-      {/* legs */}
-      <g className="robot-leg-l">
-        <rect x="44" y="136" width="15" height="26" rx="7" fill="var(--fg-2)" />
-        <rect x="32" y="162" width="30" height="9" rx="4.5" fill="var(--maroon)" />
-      </g>
-      <g className="robot-leg-r">
-        <rect x="73" y="136" width="15" height="26" rx="7" fill="var(--fg-2)" />
-        <rect x="70" y="162" width="30" height="9" rx="4.5" fill="var(--maroon)" />
-      </g>
-      {/* ground shadow */}
-      <ellipse cx="66" cy="174" rx="40" ry="4" fill="var(--fg)" opacity="0.14" />
-    </svg>
-  );
-}
-
 /* ══════════════════════════════ 1. Hero ═══════════════════════════════════ */
 
 function Hero({ repoCount }: { repoCount: number }) {
@@ -107,7 +56,7 @@ function Hero({ repoCount }: { repoCount: number }) {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
         {/* ── Calculated two-column stage ── */}
-        <div className="mt-10 grid items-center gap-14 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-8">
+        <div className="mt-5 grid items-center gap-14 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-8">
           {/* LEFT: badge, slogan glass box, copy, search (mascot), CTAs */}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -123,7 +72,7 @@ function Hero({ repoCount }: { repoCount: number }) {
               </Link>
             </div>
 
-            <div className="slogan-box mt-6 w-full max-w-xl px-6 py-7 text-left sm:px-8 sm:py-9">
+            <div className="slogan-box mt-4 w-full max-w-xl px-6 py-5 text-left sm:px-8 sm:py-5">
               <span className="corner" aria-hidden />
               <span className="corner" aria-hidden />
               <span className="corner" aria-hidden />
@@ -136,7 +85,7 @@ function Hero({ repoCount }: { repoCount: number }) {
                 <span className="text-brand-2" style={{ color: "var(--hero-accent-2)" }}>RepoHunt index</span>
                 <span className="text-muted">37 categories · live</span>
               </div>
-              <h1 className="font-display relative text-[clamp(48px,7vw,88px)] uppercase leading-[0.94] tracking-[0.005em]">
+              <h1 className="font-display relative text-[clamp(48px,6.4vw,78px)] uppercase leading-[0.94] tracking-[0.005em]">
                 <span className="sr-only">Find best. Build better. </span>
                 <span aria-hidden>
                   <Letters text="FIND BEST." base={0.15} />
@@ -149,17 +98,17 @@ function Hero({ repoCount }: { repoCount: number }) {
               </h1>
             </div>
 
-            <p className="mt-6 max-w-xl text-sm leading-6 text-fg-2 text-pretty sm:text-base">
+            <p className="mt-4 max-w-xl text-sm leading-6 text-fg-2 text-pretty sm:text-base">
               Every area of GitHub sorted into {CATEGORIES.length} plain-English categories — frontend, backend, databases, deployment, security, AI tools and
               more — so you can find the right repository without knowing what to search for.
             </p>
 
             {/* Search bar */}
-            <div className="mt-10 max-w-xl">
+            <div className="mt-4 max-w-xl">
               <HeroSearch />
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link href="/explore" data-magnetic className="btn-primary press group inline-flex h-11 items-center gap-2 rounded-xl px-6 text-sm font-semibold">
                 <span className="flex items-center gap-2">
                   Explore the index
@@ -226,20 +175,9 @@ function Hero({ repoCount }: { repoCount: number }) {
         </div>
       </div>
 
-      {/* ── Full-body robot patrol: walks the whole stage left → right, 24/7,
-           carrying its "Hunt your repo" line. ── */}
-      <div className="relative z-10 mx-auto mt-1 flex h-[196px] max-w-[1400px] items-center overflow-hidden px-0" aria-hidden>
-        <div className="robot-patrol pointer-events-none absolute left-0 top-1/2 -mt-[86px]">
-          <div className="flex items-center gap-4">
-            <div className="robot-speech">
-              Hunt your repo — search anything ✦
-            </div>
-            <div className="robot-bob">
-              <Robot />
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* ── Full-body Scout patrol: walks the whole hero runway left → right,
+            carrying its animated "Hunt your repo" speech bubble. ── */}
+      <ScoutPatrol />
     </section>
   );
 }

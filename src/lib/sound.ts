@@ -3,9 +3,8 @@
  *
  * All sounds are synthesized with WebAudio — no audio files, so nothing to
  * download, no licensing questions, and it works offline. Volumes are kept low
- * and durations short (30–160 ms); everything is silent under
- * `prefers-reduced-motion: reduce` and behind a user mute toggle
- * (`localStorage["repohunt:muted"]`, switchable from the header).
+ * and durations short (30–160 ms); sound is controlled only by the user's
+ * mute toggle (`localStorage["repohunt:muted"]`, switchable from the header).
  *
  * The AudioContext is created lazily on the first user gesture (browsers only
  * allow audio after interaction), so there is never an autoplay problem.
@@ -32,12 +31,11 @@ export function setMuted(next: boolean): void {
   } catch {
     /* ignore */
   }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("repohunt:sound"));
 }
 
 function ensureCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
-  // Reduced motion means reduced everything — no sound either.
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   if (!ctx) {
     const AC: typeof AudioContext | undefined =
       window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;

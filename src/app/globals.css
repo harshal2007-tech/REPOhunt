@@ -1811,10 +1811,10 @@
     position: relative;
   }
   .hero-scene {
-    --coin-size: clamp(104px, 27vw, 120px);
+    --coin-size: clamp(108px, 28vw, 124px);
     --ring-orbit: -0.72;
     position: relative;
-    height: 158px;
+    height: calc(var(--coin-size) + 54px);
     margin-inline: auto;
     isolation: isolate;
   }
@@ -2138,12 +2138,12 @@
   }
   @media (min-width: 640px) {
     .hero-scene {
-      --coin-size: clamp(150px, 18.5vw, 188px);
+      --coin-size: clamp(164px, 21vw, 210px);
       --ring-orbit: -0.78;
-      height: 248px;
+      height: calc(var(--coin-size) + 60px);
     }
     .hero-coin {
-      top: 47%;
+      top: 46%;
     }
     .hero-say {
       --robot-w: clamp(116px, 19vw, 150px);
@@ -2162,11 +2162,14 @@
   /* Desktop: slogan card (with Aegis inside) left, larger coin orbit right. */
   @media (min-width: 1024px) {
     .hero-scene {
-      --coin-size: clamp(200px, 17.5vw, 252px);
-      height: clamp(340px, 29vw, 404px);
+      --coin-size: clamp(220px, 19.5vw, 288px);
+      height: calc(var(--coin-size) + 156px);
+    }
+    .hero-orbit {
+      inset: 4% 2% 20%;
     }
     .hero-coin {
-      top: 48%;
+      top: 42%;
     }
     .hero-say {
       --robot-w: clamp(120px, 10.2vw, 148px);

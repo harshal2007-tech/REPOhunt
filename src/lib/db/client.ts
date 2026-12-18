@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 /**
@@ -137,28 +138,58 @@ function migrate(db: DatabaseSync) {
 }
 
 export function openDb(file = dbPath()): DatabaseSync {
-  const isMem = file === ":memory:";
-  let db: DatabaseSync;
-  let readOnly = false;
+  if (file === ":memory:") {
+    const mem = new DatabaseSync(":memory:");
+    mem.exec("PRAGMA foreign_keys = ON;");
+    migrate(mem);
+    return mem;
+  }
+
+  // Normal read-write open: local dev and the collect/refresh jobs.
+  let rw: DatabaseSync | null = null;
   try {
-    if (!isMem) fs.mkdirSync(path.dirname(file), { recursive: true });
-    db = new DatabaseSync(file);
-    db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA synchronous = NORMAL;");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    rw = new DatabaseSync(file);
+    rw.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA synchronous = NORMAL;");
+    migrate(rw);
+    rw.prepare("SELECT 1 FROM sqlite_master LIMIT 1").get();
+    return rw;
   } catch {
-    // The filesystem may be read-only (serverless production). Reopen the same
-    // file read-only — catalogue queries keep working, nothing needs to write
-    // at request time. Only jobs (`npm run collect`) persist data.
-    if (isMem) throw new Error("Could not open the repository database");
-    db = new DatabaseSync(file, { readOnly: true });
-    readOnly = true;
     try {
-      db.exec("PRAGMA foreign_keys = ON;");
+      rw?.close();
+    } catch {
+      /* already closed */
+    }
+  }
+
+  // Read-only filesystem (serverless production): queries only, never writes.
+  // A rollback-journal database opens directly.
+  let ro: DatabaseSync | null = null;
+  try {
+    ro = new DatabaseSync(file, { readOnly: true });
+    try {
+      ro.exec("PRAGMA foreign_keys = ON;");
     } catch {
       /* per-connection pragma only — safe to ignore */
     }
+    // Force a real read: SQLite only fails on a WAL-mode DB hosted on a
+    // read-only filesystem at query time (it cannot create the `-shm` index).
+    ro.prepare("SELECT 1 FROM sqlite_master LIMIT 1").get();
+    return ro;
+  } catch {
+    try {
+      ro?.close();
+    } catch {
+      /* already closed */
+    }
   }
-  // Never migrate on a read-only connection (migrations write the DB).
-  if (!readOnly) migrate(db);
+
+  // Last resort: copy the catalogue into the writable temp dir and open it
+  // there. Serverless instances each get their own /tmp, so this is safe.
+  const tmpFile = path.join(os.tmpdir(), "repohunt.db");
+  if (!fs.existsSync(tmpFile)) fs.copyFileSync(file, tmpFile);
+  const db = new DatabaseSync(tmpFile);
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
   return db;
 }
 

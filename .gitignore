@@ -2,6 +2,7 @@ node_modules/
 .next/
 out/
 coverage/
+.vercel/
 next-env.d.ts
 *.tsbuildinfo
 
@@ -16,3 +17,5 @@ data/*.db-*
 .env
 .env.*
 !.env.example
+.vercel
+.env*

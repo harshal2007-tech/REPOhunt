@@ -1,69 +1,122 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useMotionOn } from "@/lib/motion";
 
 /**
- * Kinetic route loader.
+ * Kinetic route loader with zero React re-renders.
  *
- * The App Router gives no global "navigation started" event, so we listen for
- * clicks on same-origin links (capture phase) to start the bar immediately, and
- * finish it when the pathname actually changes. A safety timer hides it if a
- * navigation never completes, so the bar can never get stuck.
+ * App Router does not emit a global "navigation started" event, so we observe
+ * same-origin pathname link clicks in the capture phase and toggle `data-active`
+ * directly on the DOM node via ref. Respects `.motion-off`, clears all timers
+ * cleanly on unmount, and never gets stuck on query/hash-only updates.
  */
 export function RouteBar() {
   const pathname = usePathname();
-  const [active, setActive] = useState(false);
-  const pending = useRef(false);
-  const safety = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const finish = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const motionOn = useMotionOn();
+  const barRef = useRef<HTMLDivElement>(null);
+  const pendingRef = useRef(false);
+  const safetyRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    const clearTimers = () => {
+      if (safetyRef.current) {
+        clearTimeout(safetyRef.current);
+        safetyRef.current = null;
+      }
+      if (finishRef.current) {
+        clearTimeout(finishRef.current);
+        finishRef.current = null;
+      }
+    };
+
+    const deactivate = () => {
+      pendingRef.current = false;
+      clearTimers();
+      if (barRef.current) barRef.current.dataset.active = "false";
+    };
+
+    if (!motionOn || document.documentElement.classList.contains("motion-off")) {
+      deactivate();
+      return;
+    }
+
     const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey ||
+        document.documentElement.classList.contains("motion-off")
+      ) {
+        return;
+      }
+
       const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
-      if (!a || (a.target && a.target !== "_self")) return;
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+
+      const rawHref = a.getAttribute("href");
+      if (!rawHref || rawHref.startsWith("#")) return;
 
       let url: URL;
       try {
-        url = new URL(a.href, location.href);
+        url = new URL(a.href, window.location.href);
       } catch {
         return;
       }
-      if (url.origin !== location.origin) return;
-      if (url.pathname === location.pathname && url.search === location.search) return;
 
-      pending.current = true;
-      setActive(true);
-      if (safety.current) clearTimeout(safety.current);
-      safety.current = setTimeout(() => {
-        pending.current = false;
-        setActive(false);
-      }, 8000);
+      if (url.origin !== window.location.origin) return;
+      // Only pathname changes trigger `usePathname()`; ignore same-route query/hash updates
+      // so the bar can never stall waiting for a pathname transition.
+      if (url.pathname === window.location.pathname) return;
+
+      clearTimers();
+      pendingRef.current = true;
+      if (barRef.current) barRef.current.dataset.active = "true";
+
+      safetyRef.current = setTimeout(() => {
+        deactivate();
+      }, 6000);
     };
 
-    document.addEventListener("click", onClick, true);
+    document.addEventListener("click", onClick, { capture: true, passive: true });
     return () => {
-      document.removeEventListener("click", onClick, true);
-      if (safety.current) clearTimeout(safety.current);
+      document.removeEventListener("click", onClick, { capture: true });
+      deactivate();
     };
-  }, []);
+  }, [motionOn]);
 
   useEffect(() => {
-    if (!pending.current) return;
-    pending.current = false;
-    if (safety.current) clearTimeout(safety.current);
-    if (finish.current) clearTimeout(finish.current);
-    // Let the bar reach 100% before fading out.
-    finish.current = setTimeout(() => setActive(false), 380);
-  }, [pathname]);
+    if (!pendingRef.current) return;
+    pendingRef.current = false;
 
-  useEffect(() => () => {
-    if (finish.current) clearTimeout(finish.current);
-  }, []);
+    if (safetyRef.current) {
+      clearTimeout(safetyRef.current);
+      safetyRef.current = null;
+    }
+    if (finishRef.current) {
+      clearTimeout(finishRef.current);
+      finishRef.current = null;
+    }
+
+    if (!motionOn || document.documentElement.classList.contains("motion-off")) {
+      if (barRef.current) barRef.current.dataset.active = "false";
+      return;
+    }
+
+    // Let the bar finish its sweep before fading out.
+    finishRef.current = setTimeout(() => {
+      finishRef.current = null;
+      if (barRef.current) barRef.current.dataset.active = "false";
+    }, 340);
+  }, [pathname, motionOn]);
 
   return (
-    <div className="route-bar" data-active={active} aria-hidden>
+    <div ref={barRef} className="route-bar" data-active="false" aria-hidden>
       <span />
     </div>
   );

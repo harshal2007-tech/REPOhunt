@@ -1,11 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 /** Debounced search box that writes ?q= to the URL (server renders the results). */
-export function SearchInput({ placeholder = "Search repositories, frameworks, libraries, AI tools...", autoFocus = false }: { placeholder?: string; autoFocus?: boolean }) {
+export function SearchInput({
+  placeholder = "Search repositories, frameworks, libraries, AI tools…",
+  autoFocus = false,
+}: {
+  placeholder?: string;
+  autoFocus?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -38,20 +45,33 @@ export function SearchInput({ placeholder = "Search repositories, frameworks, li
     <div className="relative">
       <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
       <input
+        name="q"
         type="search"
+        autoComplete="off"
+        spellCheck={false}
+        enterKeyHint="search"
         value={value}
         onChange={(e) => setValue(e.target.value.slice(0, 100))}
         placeholder={placeholder}
         autoFocus={autoFocus}
         aria-label="Search repositories"
-        className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-10 text-sm outline-none transition-[border-color,box-shadow] placeholder:text-muted focus:border-accent focus:shadow-[0_0_0_4px_var(--accent-soft)] [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-11 text-base text-fg outline-none transition-[border-color,box-shadow,background-color] placeholder:text-muted hover:border-line-strong focus:border-brand focus:ring-2 focus:ring-[color:var(--ring)] dark:border-white/14 dark:hover:border-white/28 dark:focus:border-white/45 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
       />
       {pending ? (
-        <span className="absolute right-3.5 top-1/2 size-3.5 -translate-y-1/2 animate-spin rounded-full border-2 border-line-strong border-t-accent" aria-label="Loading" />
+        <span
+          role="status"
+          aria-label="Searching…"
+          className="absolute right-3.5 top-1/2 size-3.5 -translate-y-1/2 animate-spin rounded-full border-2 border-line-strong border-t-accent"
+        />
       ) : (
         value && (
-          <button type="button" onClick={() => setValue("")} className="icon-btn press absolute right-2 top-1/2 size-7 -translate-y-1/2" aria-label="Clear search">
-            <X className="size-3.5" aria-hidden />
+          <button
+            type="button"
+            onClick={() => setValue("")}
+            className="icon-btn press absolute right-1 top-1/2 size-9 -translate-y-1/2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)]"
+            aria-label="Clear search"
+          >
+            <X className="size-4" aria-hidden />
           </button>
         )
       )}
@@ -80,16 +100,11 @@ export function HeroSearch() {
   return (
     <div className="mx-auto w-full max-w-2xl">
       <div className="relative">
-        <div
-          className="animate-pulse-glow pointer-events-none absolute -inset-x-6 -bottom-8 -top-6 rounded-[40px] blur-2xl"
-          style={{ background: "radial-gradient(ellipse at center, var(--glow), transparent 70%)" }}
-          aria-hidden
-        />
         <form
           action="/explore"
           method="get"
           role="search"
-          className="border-beam group relative flex items-center gap-2 rounded-2xl bg-surface p-1.5 shadow-[0_28px_80px_-38px_rgba(20,10,60,0.65)] sm:p-2"
+          className="group relative flex items-center gap-2 rounded-2xl border border-line-strong bg-surface p-1.5 shadow-[0_20px_50px_-28px_rgba(0,0,0,0.45)] transition-[border-color,box-shadow,background-color] focus-within:border-brand/70 focus-within:ring-2 focus-within:ring-[color:var(--ring)] dark:border-white/18 dark:bg-[#11141c] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_22px_54px_-28px_rgba(0,0,0,0.92)] dark:focus-within:border-white/45 sm:p-2"
         >
           <label htmlFor="hero-q" className="sr-only">
             Search repositories
@@ -100,16 +115,26 @@ export function HeroSearch() {
             name="q"
             type="search"
             maxLength={100}
-            placeholder="Search repositories, frameworks, AI tools… try “rust cli”"
-            className="h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            placeholder="Search repos, frameworks, AI tools…"
+            className="h-11 min-w-0 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-muted sm:text-[15px] [&::-webkit-search-cancel-button]:hidden"
           />
-          <button type="submit" className="btn-primary press hidden h-11 shrink-0 items-center gap-1.5 rounded-xl px-5 text-sm font-semibold sm:inline-flex">
+          <button
+            type="submit"
+            className="btn-primary press hidden h-11 shrink-0 items-center gap-1.5 rounded-xl px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] sm:inline-flex"
+          >
             <span className="flex items-center gap-1.5">
               Search
-              <kbd className="hidden rounded bg-white/20 px-1 font-mono text-[10px] leading-4 md:inline">↵</kbd>
+              <kbd className="hidden rounded border border-current/20 bg-transparent px-1 font-mono text-[10px] leading-4 text-current opacity-80 md:inline">↵</kbd>
             </span>
           </button>
-          <button type="submit" className="btn-primary press inline-flex size-11 shrink-0 items-center justify-center rounded-xl sm:hidden" aria-label="Search">
+          <button
+            type="submit"
+            className="btn-primary press inline-flex size-11 shrink-0 items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] sm:hidden"
+            aria-label="Search"
+          >
             <Search className="size-5" aria-hidden />
           </button>
         </form>
@@ -120,9 +145,13 @@ export function HeroSearch() {
           <Sparkles className="size-3 text-accent-3" aria-hidden /> Try
         </span>
         {HERO_QUERIES.map((item) => (
-          <a key={item.q} href={`/explore?q=${encodeURIComponent(item.q)}`} className="chip press shrink-0 px-2.5 py-1 font-mono text-[11px]">
+          <Link
+            key={item.q}
+            href={`/explore?q=${encodeURIComponent(item.q)}`}
+            className="chip press shrink-0 px-2.5 py-1 font-mono text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)]"
+          >
             {item.label}
-          </a>
+          </Link>
         ))}
       </div>
     </div>

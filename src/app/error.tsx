@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui";
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-      <EmptyState title="Something went wrong">RepoHunt could not load this page. The local database or GitHub may be unavailable.</EmptyState>
+      <EmptyState headingAs="h1" title="Something went wrong">RepoHunt could not load this page. The local database or GitHub may be unavailable.</EmptyState>
       <div className="mt-6 flex justify-center">
         <button
           type="button"

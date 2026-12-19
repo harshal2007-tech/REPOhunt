@@ -77,9 +77,10 @@ const STRUCTURED_DATA = {
 };
 
 export const viewport: Viewport = {
+  colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f6f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#08080a" },
+    { media: "(prefers-color-scheme: light)", color: "#ececf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#07080a" },
   ],
 };
 
@@ -110,7 +111,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-fg focus:px-3 focus:py-1.5 focus:text-bg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[90] focus:rounded-xl focus:border focus:border-line-strong focus:bg-fg focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-bg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[color:var(--ring)]"
         >
           Skip to content
         </a>
@@ -122,12 +123,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <RouteBar />
         <ToastProvider>
           <SiteHeader counts={counts} />
-          {/* Extra bottom padding keeps the mobile dock from covering the last row of content. */}
-          <main id="main" className="flex-1 pb-24 md:pb-0">
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
 
-          <footer className="noise relative mt-16 overflow-hidden border-t border-line">
+          {/* Extra bottom padding keeps the mobile dock from covering the footer on small screens. */}
+          <footer className="relative mt-16 overflow-hidden border-t border-line bg-surface/40 pb-24 dark:border-white/10 dark:bg-[#090b0f] md:pb-0">
             <div className="bg-dots pointer-events-none absolute inset-0 opacity-60" aria-hidden />
             <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-10 pt-14 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr]">
               <div>
@@ -141,10 +142,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
               <nav aria-label="Footer">
                 <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Navigate</h2>
-                <ul className="mt-4 space-y-2.5 text-sm">
+                <ul className="mt-3 space-y-1 text-sm">
                   {FOOTER_NAV.map((n) => (
                     <li key={n.href}>
-                      <Link href={n.href} prefetch={false} className="text-fg-2 transition-colors hover:text-accent-fg">
+                      <Link
+                        href={n.href}
+                        prefetch={false}
+                        className="inline-flex min-h-7 items-center rounded-sm py-1 text-fg-2 transition-colors hover:text-accent-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)]"
+                      >
                         {n.label}
                       </Link>
                     </li>
@@ -153,10 +158,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </nav>
               <nav aria-label="Popular categories">
                 <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Categories</h2>
-                <ul className="mt-4 space-y-2.5 text-sm">
+                <ul className="mt-3 space-y-1 text-sm">
                   {QUICK_CATEGORY_SLUGS.slice(0, 6).map((slug) => (
                     <li key={slug}>
-                      <Link href={`/repos/${slug}`} prefetch={false} className="text-fg-2 transition-colors hover:text-accent-fg">
+                      <Link
+                        href={`/repos/${slug}`}
+                        prefetch={false}
+                        className="inline-flex min-h-7 items-center rounded-sm py-1 text-fg-2 transition-colors hover:text-accent-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)]"
+                      >
                         {getCategory(slug)?.name}
                       </Link>
                     </li>
@@ -164,10 +173,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 </ul>
               </nav>
             </div>
-            <div className="relative mx-auto max-w-7xl border-t border-line px-4 py-5 text-xs text-muted sm:px-6">
+            <div className="relative mx-auto max-w-7xl border-t border-line px-4 py-5 text-xs text-muted dark:border-white/10 sm:px-6">
               Repository data from the official GitHub API. RepoHunt is not affiliated with GitHub. Popular does not mean safe: review code before you run it.
             </div>
-            <div aria-hidden className="pointer-events-none relative select-none px-4 text-center font-serif text-[22vw] leading-[0.75] tracking-tight text-fg/[0.05] sm:px-6">
+            <div aria-hidden translate="no" className="pointer-events-none relative select-none px-4 text-center font-serif text-[22vw] leading-[0.75] tracking-tight text-fg/[0.05] sm:px-6">
               RepoHunt
             </div>
           </footer>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useMotionOn } from "@/lib/motion";
 
 /**
@@ -32,17 +32,21 @@ export function AsciiPreloader() {
       return;
     }
     if (gone) return;
-    const started = Date.now();
-    const id = setInterval(() => {
-      const t = Date.now() - started;
-      setFrame(Math.min(FRAMES.length - 1, Math.floor(t / 160)));
-      if (t >= 880) {
-        clearInterval(id);
-        setDone(true);
-        setTimeout(() => setGone(true), 420);
-      }
-    }, 60);
-    return () => clearInterval(id);
+
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const stepMs = 220;
+
+    for (let i = 1; i < FRAMES.length; i++) {
+      timers.push(setTimeout(() => setFrame(i), i * stepMs));
+    }
+
+    const finishAt = (FRAMES.length - 1) * stepMs;
+    timers.push(setTimeout(() => setDone(true), finishAt));
+    timers.push(setTimeout(() => setGone(true), finishAt + 420));
+
+    return () => {
+      for (const id of timers) clearTimeout(id);
+    };
     // Run once on mount; the header motion toggle is handled by the branch above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [motionOn]);

@@ -5,23 +5,19 @@ import { CATEGORIES } from "@/data/categories";
 import { formatCount } from "@/lib/format";
 
 /**
- * Drifting colour blobs. Purely decorative, behind everything, masked so they
- * never wash out the headline.
+ * Soft radial backdrop. Purely decorative, static and zero-blur so pages
+ * render at a locked 60fps without oversized GPU blur layers.
  */
 export function Aurora({ className = "" }: { className?: string }) {
   return (
     <div
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
       style={{
-        maskImage: "linear-gradient(to bottom, #000 0%, #000 42%, transparent 94%)",
-        WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 42%, transparent 94%)",
+        background:
+          "radial-gradient(ellipse 70% 50% at 22% -10%, var(--glow), transparent 70%), radial-gradient(ellipse 60% 48% at 82% -12%, var(--glow-2), transparent 70%)",
       }}
       aria-hidden
-    >
-      <span className="aurora" style={{ left: "-12%", top: "-24%", width: "44%", height: "52%", background: "var(--accent)", animationDelay: "0s" }} />
-      <span className="aurora" style={{ right: "-10%", top: "-28%", width: "38%", height: "48%", background: "var(--accent-3)", animationDelay: "-8s" }} />
-      <span className="aurora" style={{ left: "36%", top: "-10%", width: "30%", height: "38%", background: "var(--accent-2)", animationDelay: "-15s" }} />
-    </div>
+    />
   );
 }
 
@@ -79,7 +75,7 @@ export function LiveTape({ movers }: { movers: TapeItem[] }) {
           </>
         )}
       </span>
-      <span className="text-muted/70">{typeof m.starDelta === "number" ? "7d" : "newest"}</span>
+      <span className="text-muted">{typeof m.starDelta === "number" ? "7d" : "newest"}</span>
     </Link>
   );
   const half = (dup: boolean) => movers.map((m, i) => item(m, `${dup ? "d" : "m"}${i}`, dup));

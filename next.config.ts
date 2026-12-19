@@ -19,6 +19,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  compress: true,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "three", "gsap"],
+  },
   serverExternalPackages: [],
   // The catalogue SQLite file is read at runtime (src/lib/db/client.ts). Trace it
   // into every serverless function so the deployed site has the repo data.

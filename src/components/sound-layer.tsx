@@ -30,17 +30,41 @@ export function SoundLayer() {
       if (clickable) play("click");
     };
 
-    const onEnter = (e: MouseEvent) => {
+    let lastHoverEl: HTMLElement | null = null;
+
+    const onOver = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       const target = e.target as Element | null;
-      const hoverEl = target?.closest?.<HTMLElement>("[data-sound-hover]");
-      if (hoverEl) play("hover");
+      const hoverEl = target?.closest?.<HTMLElement>("[data-sound-hover]") ?? null;
+      if (!hoverEl) {
+        lastHoverEl = null;
+        return;
+      }
+      if (hoverEl === lastHoverEl) return;
+      const related = e.relatedTarget as Node | null;
+      if (related && hoverEl.contains(related)) {
+        lastHoverEl = hoverEl;
+        return;
+      }
+      lastHoverEl = hoverEl;
+      play("hover");
+    };
+
+    const onOut = (e: PointerEvent) => {
+      if (!lastHoverEl) return;
+      const related = e.relatedTarget as Node | null;
+      if (!related || !lastHoverEl.contains(related)) {
+        lastHoverEl = null;
+      }
     };
 
     document.addEventListener("click", onClick, true);
-    document.addEventListener("pointerenter", onEnter, true);
+    document.addEventListener("pointerover", onOver, { passive: true });
+    document.addEventListener("pointerout", onOut, { passive: true });
     return () => {
       document.removeEventListener("click", onClick, true);
-      document.removeEventListener("pointerenter", onEnter, true);
+      document.removeEventListener("pointerover", onOver);
+      document.removeEventListener("pointerout", onOut);
     };
   }, []);
   return null;

@@ -44,7 +44,7 @@ test.describe("dashboard", () => {
     await expect(page.locator(".hero-say-tail")).toHaveCount(0);
     await expect(say.locator(".robot-art")).toBeVisible();
     await expect(say.locator(".hero-runway .robot-patrol")).toBeAttached();
-    await expect(page.locator(".bot-voice span")).toHaveCount(3);
+    await expect(page.locator(".bot-voice")).toHaveCount(0);
     await expect(page.locator(".hero-scene .robot-art")).toHaveCount(0);
     await expect(page.locator(".hero-scene .hero-coin .coin")).toBeVisible();
   });
@@ -122,14 +122,14 @@ test.describe("dashboard", () => {
     await expect(page.getByText(/Results for/)).toBeVisible();
   });
 
-  test("full-body Aegis mascot stays fully visible inside its bounded runway", async ({ page }) => {
+  test("full-body Aegis mascot stands poised in place and ONLY waves its hand", async ({ page }) => {
     await page.goto("/");
     const patrol = page.locator(".robot-patrol");
     await expect(patrol).toBeAttached();
     await expect(page.locator(".hero-say")).toContainText("Aegis says");
     await expect(page.locator(".hero-say")).toContainText("HUNT");
     await expect(page.locator(".hero-say")).toContainText("Repo");
-    await expect(page.locator(".bot-voice span")).toHaveCount(3);
+    await expect(page.locator(".bot-voice")).toHaveCount(0);
     await expect(page.locator(".robot-patrol svg.robot-art")).toBeAttached();
     // full humanoid mech: head/eyes, arc reactor torso, pelvis, both arms + legs, layered pauldrons, crest/ear lights
     for (const part of [
@@ -143,7 +143,9 @@ test.describe("dashboard", () => {
       ".bot-pauldron-r",
       ".bot-leg-l",
       ".bot-leg-r",
+      ".bot-arm-upper",
       ".bot-arm-wave",
+      ".bot-elbow-cap",
       ".bot-arm-swing",
       ".bot-crest-light",
       ".bot-ear-light",
@@ -151,12 +153,32 @@ test.describe("dashboard", () => {
       await expect(page.locator(part).first()).toBeAttached();
     }
     await expect(page.locator(".bot-ear-light")).toHaveCount(2);
-    const anim = await patrol.evaluate((el) => {
-      const cs = getComputedStyle(el);
-      return { name: cs.animationName, state: cs.animationPlayState };
+
+    // Hand-wave ONLY: the forearm+hand animates smoothly while body, head, legs, and resting arm stay still.
+    const states = await page.evaluate(() => {
+      const read = (sel: string) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const cs = getComputedStyle(el);
+        return { name: cs.animationName, state: cs.animationPlayState };
+      };
+      return {
+        wave: read(".robot-art .bot-arm-wave"),
+        patrol: read(".robot-patrol"),
+        bob: read(".robot-bob"),
+        head: read(".robot-art .bot-head"),
+        legL: read(".robot-art .bot-leg-l"),
+        legR: read(".robot-art .bot-leg-r"),
+        armSwing: read(".robot-art .bot-arm-swing"),
+      };
     });
-    expect(anim.name).toBe("robot-patrol");
-    expect(anim.state).toBe("running");
+    expect(states.wave).toEqual({ name: "bot-wave", state: "running" });
+    expect(states.patrol?.name).toBe("none");
+    expect(states.bob?.name).toBe("none");
+    expect(states.head?.name).toBe("none");
+    expect(states.legL?.name).toBe("none");
+    expect(states.legR?.name).toBe("none");
+    expect(states.armSwing?.name).toBe("none");
 
     // Aegis lives inside the slogan card, not out in the coin column.
     const card = (await page.locator(".hero-say").boundingBox())!;
@@ -167,56 +189,42 @@ test.describe("dashboard", () => {
     expect(robotBox.y + robotBox.height).toBeLessThanOrEqual(card.y + card.height);
     await expect(page.locator(".hero-scene .robot-art")).toHaveCount(0);
 
-    // Bounded pacing: the whole robot + speech bubble never leaves the runway and
-    // stays fully inside the first viewport (never half cut off at an edge).
+    // Stationary stance inside the bounded runway while the hand actively waves.
     const runway = (await page.locator(".hero-runway").boundingBox())!;
     const vh = page.viewportSize()!.height;
+    const p1 = (await patrol.boundingBox())!;
+    const handTransforms: string[] = [];
     for (let i = 0; i < 4; i++) {
       const p = (await patrol.boundingBox())!;
       expect(p.x).toBeGreaterThanOrEqual(runway.x - 1);
       expect(p.x + p.width).toBeLessThanOrEqual(runway.x + runway.width + 1);
       expect(p.y).toBeGreaterThanOrEqual(runway.y - 1);
       expect(p.y + p.height).toBeLessThanOrEqual(Math.min(runway.y + runway.height, vh) + 1);
-      await page.waitForTimeout(300);
+      handTransforms.push(await page.locator(".robot-art .bot-arm-wave").evaluate((el) => getComputedStyle(el).transform));
+      await page.waitForTimeout(260);
     }
-    // It keeps moving inside the lane (alternates direction, so compare |Δx|).
-    const x1 = (await patrol.boundingBox())!.x;
-    await page.waitForTimeout(500);
-    const x2 = (await patrol.boundingBox())!.x;
-    expect(Math.abs(x2 - x1), "patrol keeps moving inside its runway").toBeGreaterThan(0.5);
+    const p2 = (await patrol.boundingBox())!;
+    expect(Math.abs(p2.x - p1.x), "Aegis stays planted without patrolling").toBeLessThanOrEqual(0.5);
+    expect(Math.abs(p2.y - p1.y), "Aegis stays planted without bobbing").toBeLessThanOrEqual(0.5);
+    expect(handTransforms.some((t) => t !== handTransforms[0]), "Aegis waves its hand smoothly").toBe(true);
   });
 
-  test("hero animations run: speech bubble, GitHub coin, orbit, embers, voice and swoosh", async ({ page }) => {
+  test("hero animations run smoothly: GitHub coin, aura ring, dot carousel, swoosh, and waving hand", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" }); // OS hint must not blank the site
     await page.goto("/");
     const running = await page.evaluate(() => {
       const sels = [
-        ".slogan-box",
-        ".slogan-box::before",
-        ".slogan-box::after",
-        ".slogan-box .spark",
-        ".slogan-sheen::before",
         ".hero-swoosh path",
-        ".hero-say-wave span",
-        ".hero-ember",
-        ".hero-orbit",
         ".coin",
         ".coin-float",
         ".coin-aura",
         ".ring-carousel",
-        ".bot-voice span",
-        ".robot-bob",
-        ".robot-art .bot-leg-l",
         ".robot-art .bot-arm-wave",
-        ".hero-runway::before",
       ];
       return sels.map((sel) => {
-        const idx = sel.indexOf("::");
-        const pseudo = idx >= 0 ? sel.slice(idx) : null;
-        const base = idx >= 0 ? sel.slice(0, idx) : sel;
-        const el = document.querySelector(base);
+        const el = document.querySelector(sel);
         if (!el) return { sel, name: null, state: null };
-        const cs = getComputedStyle(el, pseudo);
+        const cs = getComputedStyle(el);
         return { sel, name: cs.animationName, state: cs.animationPlayState };
       });
     });
@@ -225,26 +233,42 @@ test.describe("dashboard", () => {
       expect(r.name, `${r.sel} animation`).not.toBe("none");
       expect(r.state, `${r.sel} must be running`).toBe("running");
     }
-    // actual motion: coin, voice bars, bubble, robot and dot ring all change over time
+    // Actual motion: coin, aura ring, dot ring carousel, and Aegis's hand all move over time.
     const snap = () =>
       page.evaluate(() => ({
         coin: getComputedStyle(document.querySelector(".coin")!).transform,
-        voice: getComputedStyle(document.querySelector(".hero-say-wave span")!).transform,
-        box: getComputedStyle(document.querySelector(".slogan-box")!).transform,
-        robot: getComputedStyle(document.querySelector(".robot-bob")!).transform,
+        aura: getComputedStyle(document.querySelector(".coin-aura")!).transform,
         ring: getComputedStyle(document.querySelector(".ring-carousel")!).transform,
+        wave: getComputedStyle(document.querySelector(".robot-art .bot-arm-wave")!).transform,
       }));
     const snaps = [await snap()];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       await page.waitForTimeout(260);
       snaps.push(await snap());
     }
     const moved = (key: keyof (typeof snaps)[number]) => snaps.some((s) => s[key] !== snaps[0]![key]);
     expect(moved("coin"), "coin spins").toBe(true);
-    expect(moved("voice"), "voice bars pulse").toBe(true);
-    expect(moved("box"), "speech bubble breathes").toBe(true);
-    expect(moved("robot"), "Aegis bobs").toBe(true);
+    expect(moved("aura"), "coin aura rotates").toBe(true);
     expect(moved("ring"), "dot ring carousel turns").toBe(true);
+    expect(moved("wave"), "Aegis hand waves").toBe(true);
+  });
+
+  test("scrolling the dashboard never leaves reveal sections stuck invisible", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(async () => {
+      const h = document.body.scrollHeight;
+      for (let y = 0; y <= h; y += 360) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 90));
+      }
+      window.scrollTo(0, h);
+    });
+    await page.waitForTimeout(750);
+    const stuck = await page.evaluate(() => {
+      const els = [...document.querySelectorAll("[data-reveal], [data-reveal-group] > *")];
+      return els.filter((el) => parseFloat(getComputedStyle(el).opacity) < 0.9).length;
+    });
+    expect(stuck, "zero reveal items should be stuck invisible after scrolling").toBe(0);
   });
 });
 
@@ -373,12 +397,28 @@ test.describe("navigation and search", () => {
       )
       .toBe(true);
 
+    await expect(dialog.getByRole("button", { name: "Close search" })).toBeVisible();
+    await expect(dialog.locator("kbd")).toHaveCount(0);
+
     await dialog.getByRole("combobox").fill("react");
     // Wait for a real result row (owner/name), not the "see all results" row
     // which renders immediately and would swallow the Enter keypress.
     await expect(dialog.getByRole("option").first()).toContainText("/");
     await dialog.getByRole("combobox").press("Enter");
     await expect(page).toHaveURL(/\/repo\/[^/]+\/[^/]+$/);
+  });
+
+  test("command search shows only the X close button and still closes with Escape", async ({ page }) => {
+    await page.goto("/");
+    const trigger = page.locator('button[aria-label="Search repositories"]').first();
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: /search repositories/i });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Close search" })).toBeVisible();
+    await expect(dialog.locator("kbd")).toHaveCount(0);
+    await expect(dialog.getByText(/^Esc$/i)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
   });
 
   test("navigation keeps the active item marked", async ({ page }) => {
@@ -445,9 +485,9 @@ test.describe("theme and motion", () => {
     await page.getByRole("button", { name: /switch to dark theme/i }).click();
     await expect.poll(async () => (await read()).dark).toBe(true);
     const dark = await read();
-    expect(dark.accent).toBe("#ff5f80");
-    expect(dark.accent2).toBe("#f0a35e");
-    expect(dark.stroke).toBe("rgb(255,95,128)");
+    expect(dark.accent).toBe("#e4e8f0");
+    expect(dark.accent2).toBe("#9aa4b6");
+    expect(dark.stroke).toBe("rgb(228,232,240)");
   });
 
   test("OS reduced-motion does not blank the site or stop its animations", async ({ page }) => {
@@ -455,30 +495,27 @@ test.describe("theme and motion", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("article").first()).toBeVisible();
-    const patrol = await page.locator(".robot-patrol").evaluate((el) => ({
+    const wave = await page.locator(".robot-art .bot-arm-wave").evaluate((el) => ({
       name: getComputedStyle(el).animationName,
       state: getComputedStyle(el).animationPlayState,
     }));
-    expect(patrol).toEqual({ name: "robot-patrol", state: "running" });
+    expect(wave).toEqual({ name: "bot-wave", state: "running" });
     await expect(page.locator(".coin")).toHaveCSS("animation-name", "coin-spin");
-    await expect(page.locator(".slogan-box")).toHaveCSS("animation-name", "box-breathe");
-    await expect(page.locator(".hero-say-wave span").first()).toHaveCSS("animation-name", "voice-bar");
-    await expect(page.locator(".bot-voice span").first()).toHaveCSS("animation-name", "bot-voice-arc");
-    await expect(page.locator(".hero-ember").first()).toHaveCSS("animation-name", "ember-rise");
+    await expect(page.locator(".coin-aura")).toHaveCSS("animation-name", "spin-slow");
     await expect(page.locator(".hero-swoosh path").first()).toHaveCSS("animation-name", "swoosh-draw");
   });
 
   test("header motion toggle pauses every animation, keeps content visible and persists", async ({ page }) => {
     await page.goto("/");
     const html = page.locator("html");
-    await expect(page.locator(".robot-patrol")).toHaveCSS("animation-name", "robot-patrol");
+    await expect(page.locator(".robot-art .bot-arm-wave")).toHaveCSS("animation-name", "bot-wave");
+    await expect(page.locator(".coin")).toHaveCSS("animation-name", "coin-spin");
     await page.getByRole("button", { name: "Pause animations" }).click();
     await expect(html).toHaveClass(/motion-off/);
     expect(await page.evaluate(() => localStorage.getItem("repohunt:motion"))).toBe("off");
-    await expect(page.locator(".robot-patrol")).toHaveCSS("animation-name", "none");
-    await expect(page.locator(".slogan-box")).toHaveCSS("animation-name", "none");
-    await expect(page.locator(".hero-say-wave span").first()).toHaveCSS("animation-name", "none");
-    await expect(page.locator(".bot-voice span").first()).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".robot-art .bot-arm-wave")).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".coin")).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".coin-aura")).toHaveCSS("animation-name", "none");
     // Anything GSAP/ScrollTrigger was holding back must be fully visible while paused.
     await expect(page.locator("[data-reveal]").first()).toHaveCSS("opacity", "1");
     await expect(page.locator("[data-reveal-group] > *").first()).toHaveCSS("opacity", "1");
@@ -493,12 +530,13 @@ test.describe("theme and motion", () => {
 
     await page.reload();
     await expect(html).toHaveClass(/motion-off/);
-    await expect(page.locator(".robot-patrol")).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".robot-art .bot-arm-wave")).toHaveCSS("animation-name", "none");
     await expect(page.locator("[data-reveal]").first()).toHaveCSS("opacity", "1");
 
     await page.getByRole("button", { name: "Resume animations" }).click();
     await expect(html).not.toHaveClass(/motion-off/);
-    await expect(page.locator(".robot-patrol")).toHaveCSS("animation-name", "robot-patrol");
+    await expect(page.locator(".robot-art .bot-arm-wave")).toHaveCSS("animation-name", "bot-wave");
+    await expect(page.locator(".coin")).toHaveCSS("animation-name", "coin-spin");
     expect(await page.evaluate(() => localStorage.getItem("repohunt:motion"))).toBe("on");
   });
 
@@ -587,7 +625,7 @@ test.describe("mobile", () => {
     }
     await expect(page.locator(".hero-say")).toContainText("HUNT");
     await expect(page.locator(".hero-say")).toContainText("Repo");
-    await expect(page.locator(".bot-voice span")).toHaveCount(3);
+    await expect(page.locator(".bot-voice")).toHaveCount(0);
 
     // The old desktop coin tube is gone; the enlarged coin leads the compact orbit stage above the card.
     await expect(page.locator(".glass-tube")).toHaveCount(0);
@@ -649,6 +687,8 @@ test.describe("mobile", () => {
 
     const close = dialog.getByRole("button", { name: "Close search" });
     await expect(close).toBeVisible();
+    await expect(dialog.locator("kbd")).toHaveCount(0);
+    await expect(dialog.getByText(/^Esc$/i)).toHaveCount(0);
     const cb = (await close.boundingBox())!;
     expect(cb.width).toBeGreaterThanOrEqual(36);
     expect(cb.height).toBeGreaterThanOrEqual(36);
@@ -657,6 +697,17 @@ test.describe("mobile", () => {
     await close.click();
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();
+  });
+
+  test("no route overflows horizontally on 360px or 390px mobile viewports", async ({ page }) => {
+    for (const width of [360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const route of ["/", "/explore", "/repos", "/repos/frontend", "/bookmarks", "/about"]) {
+        await page.goto(route);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(1);
+      }
+    }
   });
 
   test("Scout guide opens on mobile with all cards and a visible close button", async ({ page }) => {

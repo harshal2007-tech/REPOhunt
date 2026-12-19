@@ -1,201 +1,270 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
-/**
- * One delegated pointer + scroll listener drives all pointer-driven polish:
- *
- *  - `--x` / `--y`   → the colour wash inside a card follows the cursor
- *  - `--rx` / `--ry` → a small 3D tilt (≤2.6°) toward the cursor on cards and
- *                      the hero plaque
- *  - `--sy`          → scroll position, used by `.parallax-*` layers
- *  - a soft monochrome light that follows the cursor (Animata-style)
- *
- * rAF-batched, pointer-fine only, and follows the site motion toggle
- * (paused when `<html>` carries `.motion-off`).
- */
 import { useMotionOn } from "@/lib/motion";
 
-const MAX_CARD_TILT = 2.6;
-const MAX_PLAQUE_TILT = 1.6;
+/**
+ * High-efficiency fine-pointer polish (desktop/laptop only):
+ *  - `.cursor-light` → damped 60fps ambient light driven by `gsap.quickTo()`
+ *  - `.funky-card`   → rAF-coalesced `--x`/`--y` spotlight & restrained micro-tilt (≤1.6°)
+ *  - `[data-magnetic]` → crisp damped `gsap.quickTo()` tactile CTA pull
+ *
+ * Zero DOM node creation, zero layout reads during scroll (cached rects are
+ * lazily invalidated on passive scroll/resize), and immediate cleanup under `.motion-off`.
+ */
+
+type GsapInstance = typeof import("gsap").default;
+
+const MAX_CARD_TILT = 1.6;
+const MAGNET_TRANSITION_PROPS =
+  "box-shadow, background-position, color, border-color, background-color";
+
+let gsapPromise: Promise<GsapInstance> | null = null;
+
+function loadGsap(): Promise<GsapInstance> {
+  if (!gsapPromise) {
+    gsapPromise = import("gsap")
+      .then((m) => (m.default ?? m) as GsapInstance)
+      .catch((err) => {
+        gsapPromise = null;
+        throw err;
+      });
+  }
+  return gsapPromise;
+}
 
 export function SpotlightTracker() {
   const lightRef = useRef<HTMLSpanElement>(null);
-  const trailRef = useRef<HTMLSpanElement>(null);
   const motionOn = useMotionOn();
 
   useEffect(() => {
-    if (!motionOn) return;
+    const root = document.documentElement;
+    if (!motionOn || root.classList.contains("motion-off")) return;
     if (!window.matchMedia("(pointer: fine)").matches) return;
 
-    const root = document.documentElement;
-    const mountedAt = performance.now();
+    let cancelled = false;
     let frame = 0;
-    let hovered: HTMLElement | null = null;
-    let magnet: HTMLElement | null = null;
-    let lastEvent: PointerEvent | null = null;
-    let lettersLive = false;
-    let trailCount = 0;
-    let lastTrail = 0;
+    let gsapApi: GsapInstance | null = null;
 
-    const reset = (el: HTMLElement | null) => {
+    let lightXTo: gsap.QuickToFunc | null = null;
+    let lightYTo: gsap.QuickToFunc | null = null;
+    let lightPrimed = false;
+    let pendingLightPos: { x: number; y: number } | null = null;
+
+    let hovered: HTMLElement | null = null;
+    let cardRect: DOMRect | null = null;
+
+    let magnet: HTMLElement | null = null;
+    let magnetCenter: { cx: number; cy: number } | null = null;
+    let magXTo: gsap.QuickToFunc | null = null;
+    let magYTo: gsap.QuickToFunc | null = null;
+
+    let lastEvent: PointerEvent | null = null;
+
+    const resetCard = (el: HTMLElement | null) => {
       if (!el) return;
       el.style.removeProperty("--rx");
       el.style.removeProperty("--ry");
     };
-    const resetMagnet = () => {
-      if (!magnet) return;
-      magnet.style.transform = "";
+
+    const releaseMagnet = (immediate = false) => {
+      const el = magnet;
+      if (!el) return;
       magnet = null;
+      magnetCenter = null;
+      magXTo = null;
+      magYTo = null;
+
+      if (gsapApi && !immediate) {
+        gsapApi.to(el, {
+          x: 0,
+          y: 0,
+          duration: 0.32,
+          ease: "power3.out",
+          overwrite: true,
+          clearProps: "transform",
+          onComplete: () => {
+            el.style.removeProperty("transition-property");
+          },
+        });
+      } else {
+        if (gsapApi) gsapApi.killTweensOf(el);
+        el.style.removeProperty("transform");
+        el.style.removeProperty("transition-property");
+      }
     };
 
+    const primeLight = (x: number, y: number) => {
+      const light = lightRef.current;
+      if (!light || !gsapApi) return;
+      gsapApi.set(light, { x, y, force3D: true });
+      lightXTo = gsapApi.quickTo(light, "x", { duration: 0.45, ease: "power3.out", force3D: true });
+      lightYTo = gsapApi.quickTo(light, "y", { duration: 0.45, ease: "power3.out", force3D: true });
+      lightPrimed = true;
+      light.style.opacity = "1";
+    };
+
+    loadGsap()
+      .then((gsap) => {
+        if (cancelled || root.classList.contains("motion-off")) return;
+        gsapApi = gsap;
+        if (pendingLightPos) {
+          primeLight(pendingLightPos.x, pendingLightPos.y);
+          pendingLightPos = null;
+        }
+      })
+      .catch(() => {
+        /* Card spotlight still works without GSAP. */
+      });
+
     const paint = () => {
+      frame = 0;
       const e = lastEvent;
-      if (!e) return;
-      // Do not write inline styles until the app is interactive: React is still
-      // hydrating the streamed page, and a `--x/--y` style it never rendered is
-      // exactly what trips the hydration mismatch warning. `app-ready` lands
-      // right after mount, and we also wait for the document to be fully loaded —
-      // hydration is always finished by then.
-      if (!root.classList.contains("app-ready")) return;
-      if (document.readyState !== "complete") return;
+      if (!e || root.classList.contains("motion-off")) return;
 
-      const card = e.target instanceof Element ? e.target.closest<HTMLElement>(".funky-card") : null;
-      const surface = card ?? (e.target instanceof Element ? e.target.closest<HTMLElement>(".plaque, .spotlight, .slogan-box") : null);
+      const target = e.target instanceof Element ? e.target : null;
 
-      if (hovered && hovered !== surface) reset(hovered);
-      hovered = surface;
+      // 1. rAF-coalesced `.funky-card` spotlight (--x / --y in px) + micro-tilt
+      const card = target ? target.closest<HTMLElement>(".funky-card") : null;
+      if (hovered !== card) {
+        resetCard(hovered);
+        hovered = card;
+        cardRect = null;
+      }
 
-      if (surface) {
-        const r = surface.getBoundingClientRect();
-        if (r.width && r.height) {
-          const px = (e.clientX - r.left) / r.width - 0.5;
-          const py = (e.clientY - r.top) / r.height - 0.5;
-          const max = surface.classList.contains("plaque") || surface.classList.contains("slogan-box") ? MAX_PLAQUE_TILT : MAX_CARD_TILT;
-          surface.style.setProperty("--x", `${e.clientX - r.left}px`);
-          surface.style.setProperty("--y", `${e.clientY - r.top}px`);
-          surface.style.setProperty("--ry", `${(px * max * 2).toFixed(2)}deg`);
-          surface.style.setProperty("--rx", `${(-py * max * 2).toFixed(2)}deg`);
+      if (card) {
+        if (!cardRect) cardRect = card.getBoundingClientRect();
+        const r = cardRect;
+        if (r.width > 0 && r.height > 0) {
+          const x = e.clientX - r.left;
+          const y = e.clientY - r.top;
+          const px = x / r.width - 0.5;
+          const py = y / r.height - 0.5;
+          card.style.setProperty("--x", `${Math.round(x)}px`);
+          card.style.setProperty("--y", `${Math.round(y)}px`);
+          card.style.setProperty("--ry", `${(px * MAX_CARD_TILT * 2).toFixed(2)}deg`);
+          card.style.setProperty("--rx", `${(-py * MAX_CARD_TILT * 2).toFixed(2)}deg`);
         }
       }
 
+      // 2. Damped ambient `.cursor-light` via `gsap.quickTo()`
       const light = lightRef.current;
       if (light) {
-        // Fluid cursor: stretches with pointer velocity, blooms over
-        // interactive elements, relaxes when still.
-        const speed = Math.hypot(e.movementX || 0, e.movementY || 0);
-        const interactive = e.target instanceof Element && !!e.target.closest('a, button, input, select, [data-magnetic], [role="tab"]');
-        const s = (interactive ? 1.65 : 1) + Math.min(0.55, speed / 3500);
-        light.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) scale(${s.toFixed(3)})`;
-        light.style.opacity = "1";
+        if (lightXTo && lightYTo && lightPrimed) {
+          lightXTo(e.clientX);
+          lightYTo(e.clientY);
+          if (light.style.opacity !== "1") light.style.opacity = "1";
+        } else if (gsapApi) {
+          primeLight(e.clientX, e.clientY);
+        } else {
+          pendingLightPos = { x: e.clientX, y: e.clientY };
+        }
       }
 
-      // Letter pressure: headline letters lift and swell near the cursor.
-      const box = document.querySelector<HTMLElement>(".slogan-box");
-      if (box) {
-        if (!lettersLive && performance.now() - mountedAt > 1800) {
-          box.classList.add("letters-live");
-          lettersLive = true;
-        }
-        if (lettersLive) {
-          const br = box.getBoundingClientRect();
-          const near = e.clientX > br.left - 280 && e.clientX < br.right + 280 && e.clientY > br.top - 200 && e.clientY < br.bottom + 200;
-          const letters = box.querySelectorAll<HTMLElement>(".rl");
-          if (near) {
-            letters.forEach((el) => {
-              const r = el.getBoundingClientRect();
-              const dx = e.clientX - (r.left + r.width / 2);
-              const dy = e.clientY - (r.top + r.height / 2);
-              const d = Math.hypot(dx, dy);
-              const p = Math.max(0, 1 - d / 260);
-              el.style.transform = p > 0.01 ? `translateY(${(-p * 12).toFixed(1)}px) scale(${1 + p * 0.14})` : "";
-            });
-          } else if (letters.length) {
-            letters.forEach((el) => {
-              el.style.transform = "";
-            });
+      // 3. Crisp damped `[data-magnetic]` CTA pull
+      const magEl = target ? target.closest<HTMLElement>("[data-magnetic]") : null;
+      if (magnet !== magEl) {
+        releaseMagnet(false);
+        if (magEl) {
+          magnet = magEl;
+          const rawRect = magEl.getBoundingClientRect();
+          if (gsapApi) {
+            gsapApi.killTweensOf(magEl);
+            const curX = Number(gsapApi.getProperty(magEl, "x")) || 0;
+            const curY = Number(gsapApi.getProperty(magEl, "y")) || 0;
+            magnetCenter = {
+              cx: rawRect.left - curX + rawRect.width / 2,
+              cy: rawRect.top - curY + rawRect.height / 2,
+            };
+            magEl.style.transitionProperty = MAGNET_TRANSITION_PROPS;
+            magXTo = gsapApi.quickTo(magEl, "x", { duration: 0.28, ease: "power3.out", force3D: true });
+            magYTo = gsapApi.quickTo(magEl, "y", { duration: 0.28, ease: "power3.out", force3D: true });
+          } else {
+            magnetCenter = {
+              cx: rawRect.left + rawRect.width / 2,
+              cy: rawRect.top + rawRect.height / 2,
+            };
           }
         }
       }
 
-      // Magnetic pull toward the cursor (Vengeance-style), capped and springy
-      // because the buttons' own CSS transitions smooth the inline transform.
-      const magEl = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-magnetic]") : null;
-      if (magnet && magnet !== magEl) resetMagnet();
-      if (magEl) {
-        magnet = magEl;
-        const r = magEl.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) * 0.18;
-        const dy = (e.clientY - (r.top + r.height / 2)) * 0.28;
-        const cx = Math.max(-7, Math.min(7, dx));
-        const cy = Math.max(-5, Math.min(5, dy));
-        magEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+      if (magnet) {
+        if (!magnetCenter) {
+          const rawRect = magnet.getBoundingClientRect();
+          const curX = gsapApi ? Number(gsapApi.getProperty(magnet, "x")) || 0 : 0;
+          const curY = gsapApi ? Number(gsapApi.getProperty(magnet, "y")) || 0 : 0;
+          magnetCenter = {
+            cx: rawRect.left - curX + rawRect.width / 2,
+            cy: rawRect.top - curY + rawRect.height / 2,
+          };
+        }
+        const dx = Math.max(-5.5, Math.min(5.5, (e.clientX - magnetCenter.cx) * 0.14));
+        const dy = Math.max(-4, Math.min(4, (e.clientY - magnetCenter.cy) * 0.18));
+        if (magXTo && magYTo) {
+          magXTo(dx);
+          magYTo(dy);
+        } else {
+          magnet.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        }
       }
     };
 
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(paint);
-    };
-
     const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
+      if (e.pointerType === "touch") return;
       lastEvent = e;
-      schedule();
-
-      // Image-trail style fading orbs (throttled, capped).
-      const layer = trailRef.current;
-      const now = performance.now();
-      if (layer && now - lastTrail > 46 && layer.childNodes.length < 26) {
-        lastTrail = now;
-        const dot = document.createElement("span");
-        dot.className = "trail-dot";
-        dot.style.left = `${e.clientX}px`;
-        dot.style.top = `${e.clientY}px`;
-        dot.style.background = trailCount++ % 2 ? "var(--brand-2)" : "var(--brand)";
-        layer.appendChild(dot);
-        window.setTimeout(() => dot.remove(), 780);
+      if (!frame) {
+        frame = requestAnimationFrame(paint);
       }
     };
 
     const onPointerLeave = () => {
-      reset(hovered);
+      lastEvent = null;
+      pendingLightPos = null;
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      resetCard(hovered);
       hovered = null;
-      resetMagnet();
-      document.querySelectorAll<HTMLElement>(".slogan-box .rl").forEach((el) => {
-        el.style.transform = "";
-      });
+      cardRect = null;
+      releaseMagnet(false);
       if (lightRef.current) lightRef.current.style.opacity = "0";
     };
 
-    let scrollFrame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(scrollFrame);
-      scrollFrame = requestAnimationFrame(() => {
-        root.style.setProperty("--sy", `${window.scrollY}px`);
-      });
+    // Invalidate cached bounding rects without performing any layout reads during scroll.
+    const invalidateRects = () => {
+      cardRect = null;
+      magnetCenter = null;
     };
 
-    onScroll();
     document.addEventListener("pointermove", onPointerMove, { passive: true });
-    document.addEventListener("pointerout", onPointerLeave, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    window.addEventListener("blur", onPointerLeave, { passive: true });
+    window.addEventListener("scroll", invalidateRects, { passive: true });
+    window.addEventListener("resize", invalidateRects, { passive: true });
 
     return () => {
+      cancelled = true;
       document.removeEventListener("pointermove", onPointerMove);
-      document.removeEventListener("pointerout", onPointerLeave);
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-      cancelAnimationFrame(scrollFrame);
-      reset(hovered);
-      resetMagnet();
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("blur", onPointerLeave);
+      window.removeEventListener("scroll", invalidateRects);
+      window.removeEventListener("resize", invalidateRects);
+      if (frame) cancelAnimationFrame(frame);
+      resetCard(hovered);
+      hovered = null;
+      cardRect = null;
+      releaseMagnet(true);
+      const light = lightRef.current;
+      if (light) {
+        if (gsapApi) {
+          gsapApi.killTweensOf(light);
+          gsapApi.set(light, { clearProps: "transform" });
+        }
+        light.style.opacity = "0";
+      }
     };
   }, [motionOn]);
 
-  return (
-    <>
-      <span ref={lightRef} className="cursor-light" aria-hidden />
-      <span ref={trailRef} className="trail-layer" aria-hidden />
-    </>
-  );
+  return <span ref={lightRef} className="cursor-light" aria-hidden />;
 }

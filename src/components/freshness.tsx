@@ -16,7 +16,7 @@ export async function FreshnessBadge({ detailed = false }: { detailed?: boolean 
       <span className={`inline-flex items-center gap-1.5 ${stale ? "text-warn" : ""}`} title={f.lastRefreshAt ?? "Never refreshed"}>
         <Clock className="size-3" aria-hidden />
         {f.lastRefreshAt ? `Data refreshed ${timeAgo(f.lastRefreshAt)}` : "Data not collected yet"}
-        {detailed && ` · ${f.repoCount.toLocaleString()} repositories`}
+        {detailed && ` · ${f.repoCount.toLocaleString("en-US")} repositories`}
       </span>
       {f.rateLimitedUntil && (
         <span className="inline-flex items-center gap-1 text-warn" title={`GitHub rate limit resets at ${f.rateLimitedUntil}`}>

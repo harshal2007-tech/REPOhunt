@@ -1,4 +1,4 @@
-import { DatabaseSync } from "node:sqlite";
+import { DatabaseSync, type StatementSync } from "node:sqlite";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -110,7 +110,32 @@ const MIGRATIONS: string[] = [
     value TEXT NOT NULL
   );
   `,
+  `
+  -- Partial & covering hot-path indexes: eliminate full table scans and temp B-trees
+  -- on COUNT(*), sorted listings, language/license filters, facets, quick-search prefixes,
+  -- category aggregates, and beginner-friendly picks.
+  CREATE INDEX IF NOT EXISTS idx_repos_avail_stars ON repositories(stars DESC) WHERE unavailable = 0;
+  CREATE INDEX IF NOT EXISTS idx_repos_avail_pushed ON repositories(pushed_at DESC) WHERE unavailable = 0;
+  CREATE INDEX IF NOT EXISTS idx_repos_avail_created ON repositories(created_at DESC) WHERE unavailable = 0;
+  CREATE INDEX IF NOT EXISTS idx_repos_avail_name ON repositories(lower(name), stars DESC) WHERE unavailable = 0;
+  CREATE INDEX IF NOT EXISTS idx_repos_avail_lang_stars ON repositories(language, stars DESC) WHERE unavailable = 0;
+  CREATE INDEX IF NOT EXISTS idx_repos_avail_license_stars ON repositories(license_spdx, stars DESC) WHERE unavailable = 0;
+  CREATE INDEX IF NOT EXISTS idx_repos_avail_id ON repositories(id) WHERE unavailable = 0;
+  CREATE INDEX IF NOT EXISTS idx_repos_unavailable ON repositories(id) WHERE unavailable = 1;
+
+  CREATE INDEX IF NOT EXISTS idx_repo_categories_cat_repo ON repo_categories(category, repo_id);
+  CREATE INDEX IF NOT EXISTS idx_repo_categories_cat_sub_repo ON repo_categories(category, subcategory, repo_id);
+
+  CREATE INDEX IF NOT EXISTS idx_repo_details_beginner
+    ON repo_details(repo_id)
+    WHERE readme_found = 1 AND (install_anchor IS NOT NULL OR has_getting_started = 1);
+
+  CREATE INDEX IF NOT EXISTS idx_refresh_log_status_id ON refresh_log(status, id DESC);
+  `,
 ];
+
+const MAX_PREPARED_STATEMENTS = 256;
+const stmtCache = new WeakMap<DatabaseSync, Map<string, StatementSync>>();
 
 const g = globalThis as unknown as { __repohuntDb?: DatabaseSync };
 
@@ -118,11 +143,45 @@ export function dbPath(): string {
   return process.env.REPOHUNT_DB_PATH ?? path.join(process.cwd(), "data", "repohunt.db");
 }
 
-function migrate(db: DatabaseSync) {
+/**
+ * Per-connection bounded LRU cache for prepared statements. Safe across test DB swaps
+ * (keyed via WeakMap on the DatabaseSync instance) and capped so dynamic SQL never leaks.
+ */
+export function prepareCached(db: DatabaseSync, sql: string): StatementSync {
+  let map = stmtCache.get(db);
+  if (!map) {
+    map = new Map();
+    stmtCache.set(db, map);
+  }
+  const hit = map.get(sql);
+  if (hit) {
+    map.delete(sql);
+    map.set(sql, hit);
+    return hit;
+  }
+  const stmt = db.prepare(sql);
+  if (map.size >= MAX_PREPARED_STATEMENTS) {
+    const oldest = map.keys().next().value;
+    if (oldest !== undefined) map.delete(oldest);
+  }
+  map.set(sql, stmt);
+  return stmt;
+}
+
+function applyReadPragmas(db: DatabaseSync) {
+  try {
+    db.exec("PRAGMA cache_size = -32000; PRAGMA temp_store = MEMORY; PRAGMA mmap_size = 134217728;");
+  } catch {
+    /* optional performance pragmas — safe to ignore in restricted environments */
+  }
+}
+
+function migrate(db: DatabaseSync, runAnalyze: boolean) {
   db.exec("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)");
   const row = db.prepare("SELECT version FROM schema_version LIMIT 1").get() as { version: number } | undefined;
   let version = row?.version ?? 0;
   if (!row) db.prepare("INSERT INTO schema_version (version) VALUES (0)").run();
+  let migrated = false;
   while (version < MIGRATIONS.length) {
     db.exec("BEGIN");
     try {
@@ -130,9 +189,17 @@ function migrate(db: DatabaseSync) {
       version++;
       db.prepare("UPDATE schema_version SET version = ?").run(version);
       db.exec("COMMIT");
+      migrated = true;
     } catch (e) {
       db.exec("ROLLBACK");
       throw e;
+    }
+  }
+  if (migrated && runAnalyze) {
+    try {
+      db.exec("ANALYZE;");
+    } catch {
+      /* optional query-planner stats — safe to ignore */
     }
   }
 }
@@ -140,8 +207,8 @@ function migrate(db: DatabaseSync) {
 export function openDb(file = dbPath()): DatabaseSync {
   if (file === ":memory:") {
     const mem = new DatabaseSync(":memory:");
-    mem.exec("PRAGMA foreign_keys = ON;");
-    migrate(mem);
+    mem.exec("PRAGMA foreign_keys = ON; PRAGMA temp_store = MEMORY;");
+    migrate(mem, false);
     return mem;
   }
 
@@ -151,7 +218,8 @@ export function openDb(file = dbPath()): DatabaseSync {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     rw = new DatabaseSync(file);
     rw.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA synchronous = NORMAL;");
-    migrate(rw);
+    applyReadPragmas(rw);
+    migrate(rw, true);
     rw.prepare("SELECT 1 FROM sqlite_master LIMIT 1").get();
     return rw;
   } catch {
@@ -162,7 +230,7 @@ export function openDb(file = dbPath()): DatabaseSync {
     }
   }
 
-  // Read-only filesystem (serverless production): queries only, never writes.
+  // Read-only filesystem (serverless production): queries only, never writes or runs DDL.
   // A rollback-journal database opens directly.
   let ro: DatabaseSync | null = null;
   try {
@@ -172,6 +240,7 @@ export function openDb(file = dbPath()): DatabaseSync {
     } catch {
       /* per-connection pragma only — safe to ignore */
     }
+    applyReadPragmas(ro);
     // Force a real read: SQLite only fails on a WAL-mode DB hosted on a
     // read-only filesystem at query time (it cannot create the `-shm` index).
     ro.prepare("SELECT 1 FROM sqlite_master LIMIT 1").get();
@@ -189,7 +258,13 @@ export function openDb(file = dbPath()): DatabaseSync {
   const tmpFile = path.join(os.tmpdir(), "repohunt.db");
   if (!fs.existsSync(tmpFile)) fs.copyFileSync(file, tmpFile);
   const db = new DatabaseSync(tmpFile);
-  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA synchronous = NORMAL;");
+  applyReadPragmas(db);
+  try {
+    migrate(db, true);
+  } catch {
+    /* keep running even if the temp copy cannot be migrated */
+  }
   return db;
 }
 

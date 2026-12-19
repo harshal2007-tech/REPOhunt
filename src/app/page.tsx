@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   ArrowRight, Bookmark, Database as DatabaseIcon, GraduationCap,
   MousePointerClick, ShieldCheck,
@@ -11,9 +12,11 @@ import { RepoGrid } from "@/components/repo-card";
 import { HeroShader } from "@/components/hero-shader";
 import { ScoutPatrol } from "@/components/scout-robot";
 import { HeroSearch } from "@/components/search-input";
+import { GridSkeleton } from "@/components/skeletons";
 import { EmptyState, Eyebrow, SectionHeader } from "@/components/ui";
-import { CATEGORIES, categoriesByGroup, getCategory } from "@/data/categories";
+import { CATEGORIES, categoriesByGroup } from "@/data/categories";
 import { beginnerPicks, categoryCounts, getFreshness } from "@/lib/db/store";
+import type { RepoPage } from "@/lib/types";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -21,14 +24,24 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-/** Ember scribbles that endlessly draw themselves across the paper. */
+const INT_FMT = new Intl.NumberFormat("en-US");
+const RING_INDICES = [0, 1, 2, 3, 4, 5, 6, 7] as const;
+
+const GROUPS = categoriesByGroup();
+const GROUP_OFFSETS: number[] = [];
+GROUPS.reduce((acc, g) => {
+  GROUP_OFFSETS.push(acc);
+  return acc + g.categories.length;
+}, 0);
+
+/** Refined architectural contour lines across the hero stage. */
 function Scribbles() {
   return (
-    <svg className="scribble pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden>
-      <path d="M-40 230C90 130 230 300 360 210S560 70 640 170S570 360 470 310S510 120 700 110S980 270 1090 170S1300 50 1480 150" pathLength={1} stroke="var(--hero-accent)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".26" />
-      <path d="M-60 640C70 540 190 720 310 610S430 430 570 480S610 650 510 610S460 470 640 430" pathLength={1} stroke="var(--hero-accent-2)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".2" />
-      <path d="M1500 540C1380 620 1260 460 1160 540S1000 720 900 610S960 430 1090 460S1230 610 1310 390S1420 270 1500 310" pathLength={1} stroke="var(--hero-accent)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".2" />
-      <path d="M760 -30C820 50 700 110 770 180S940 210 920 120S820 60 860 -30" pathLength={1} stroke="var(--hero-accent-2)" strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".24" />
+    <svg className="scribble pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+      <path d="M-40 230C90 130 230 300 360 210S560 70 640 170S570 360 470 310S510 120 700 110S980 270 1090 170S1300 50 1480 150" pathLength={1} stroke="var(--hero-accent)" strokeWidth="1.35" strokeLinecap="round" strokeOpacity=".22" />
+      <path d="M-60 640C70 540 190 720 310 610S430 430 570 480S610 650 510 610S460 470 640 430" pathLength={1} stroke="var(--hero-accent-2)" strokeWidth="1.35" strokeLinecap="round" strokeOpacity=".16" />
+      <path d="M1500 540C1380 620 1260 460 1160 540S1000 720 900 610S960 430 1090 460S1230 610 1310 390S1420 270 1500 310" pathLength={1} stroke="var(--hero-accent)" strokeWidth="1.35" strokeLinecap="round" strokeOpacity=".16" />
+      <path d="M760 -30C820 50 700 110 770 180S940 210 920 120S820 60 860 -30" pathLength={1} stroke="var(--hero-accent-2)" strokeWidth="1.35" strokeLinecap="round" strokeOpacity=".18" />
     </svg>
   );
 }
@@ -37,7 +50,7 @@ function Letters({ text, base }: { text: string; base: number }) {
   return (
     <>
       {[...text].map((ch, i) => (
-        <span key={i} className="rl" style={{ animationDelay: `${base + i * 0.05}s` }}>
+        <span key={i} className="rl" style={{ animationDelay: `${base + i * 0.04}s` }}>
           {ch === " " ? "\u00A0" : ch}
         </span>
       ))}
@@ -50,92 +63,58 @@ const GITHUB_PATH =
 
 /* ══════════════════════════════ 1. Hero ═══════════════════════════════════ */
 
-/** Slow embers drifting up behind the hero, borrowed from the reference poster. */
-const EMBERS = [
-  { left: "6%", bottom: "6%", delay: "0s", dur: "7.5s" },
-  { left: "13%", bottom: "2%", delay: "-2.4s", dur: "8.5s" },
-  { left: "27%", bottom: "12%", delay: "-4.1s", dur: "6.8s" },
-  { left: "42%", bottom: "4%", delay: "-1.2s", dur: "9s" },
-  { left: "58%", bottom: "9%", delay: "-3.3s", dur: "7.2s" },
-  { left: "70%", bottom: "2%", delay: "-5.2s", dur: "8.2s" },
-  { left: "83%", bottom: "11%", delay: "-0.8s", dur: "7.8s" },
-  { left: "94%", bottom: "5%", delay: "-3.7s", dur: "9.4s" },
-];
-
-function HeroEmbers() {
-  return (
-    <div className="hero-embers pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {EMBERS.map((e, i) => (
-        <span
-          key={i}
-          className="hero-ember"
-          style={{ left: e.left, bottom: e.bottom, animationDelay: e.delay, animationDuration: e.dur }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function Hero({ repoCount }: { repoCount: number }) {
+  const formattedCount = repoCount > 0 ? INT_FMT.format(repoCount) : null;
   return (
-    <section className="noise paper-stage relative -mt-16 overflow-hidden pt-[92px] sm:pt-[100px] lg:pt-[112px]">
+    <section className="paper-stage relative -mt-16 overflow-hidden pt-[90px] sm:pt-[100px] lg:pt-[112px]">
       <HeroShader />
       <Scribbles />
-      <HeroEmbers />
-      <div className="hero-spotlight parallax-mid pointer-events-none absolute inset-0" aria-hidden />
+      <div className="hero-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
         {/* Sits clearly below the sticky glass header — never touching the pill. */}
         <div className="hero-badges flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Link
             href="/explore"
-            className="press group inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/35 py-1 pl-1 pr-2.5 text-[11px] text-fg-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl transition-colors hover:border-brand sm:gap-2.5 sm:pl-1.5 sm:pr-3 sm:text-xs"
+            className="press touch-manipulation group inline-flex items-center gap-2 rounded-full border border-white/45 bg-white/55 py-1 pl-1 pr-2.5 text-[11px] text-fg-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] transition-colors hover:border-brand dark:border-white/15 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:border-white/35 sm:gap-2.5 sm:pl-1.5 sm:pr-3 sm:text-xs"
           >
             <span className="inline-flex items-center gap-1.5 rounded-full bg-fg px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-bg sm:px-2 sm:text-[10px]">
-              <span className="live-dot !bg-bg" aria-hidden /> Live
+              <span className="live-dot !bg-bg" aria-hidden="true" /> Live
             </span>
-            <span className="sm:hidden">{repoCount ? `${repoCount.toLocaleString()} repos` : "Live index"}</span>
-            <span className="hidden sm:inline">
-              {repoCount ? `${repoCount.toLocaleString()} repositories · ${CATEGORIES.length} categories` : `${CATEGORIES.length} categories indexed`}
+            <span className="tabular-nums sm:hidden">{formattedCount ? `${formattedCount} repos` : "Live index"}</span>
+            <span className="hidden tabular-nums sm:inline">
+              {formattedCount ? `${formattedCount} repositories · ${CATEGORIES.length} categories` : `${CATEGORIES.length} categories indexed`}
             </span>
-            <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
           <Link
             href="/explore?beginner=1"
-            className="press inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/35 px-2.5 py-1 text-[11px] font-medium text-fg-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl transition-colors hover:border-brand sm:px-3 sm:text-xs"
+            className="press touch-manipulation inline-flex items-center gap-1.5 rounded-full border border-white/45 bg-white/55 px-2.5 py-1 text-[11px] font-medium text-fg-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] transition-colors hover:border-brand dark:border-white/15 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:border-white/35 sm:px-3 sm:text-xs"
           >
-            <GraduationCap className="size-3.5" style={{ color: "var(--hero-accent)" }} aria-hidden />
+            <GraduationCap className="size-3.5" style={{ color: "var(--hero-accent)" }} aria-hidden="true" />
             Built for beginners
           </Link>
         </div>
 
-        {/* ── Two-column stage: slogan card with Aegis inside + search on the left,
+        {/* ── Two-column stage: slogan card with waving Aegis + search on the left,
             the spinning GitHub coin in its orbit on the right. On phones and
-            tablets the coin stage leads so both mascots are in the first viewport. ── */}
+            tablets the coin stage leads so both marks sit in the first viewport. ── */}
         <div className="mt-3 grid items-center gap-2 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-10 xl:gap-12">
-          {/* LEFT: glass speech-bubble slogan with Aegis inside, intro, search, CTAs */}
+          {/* LEFT: glass slogan card with poised waving Aegis inside, intro, search, CTAs */}
           <div className="hero-copy min-w-0">
             <div className="slogan-box hero-say relative z-10 w-full max-w-2xl px-4 pb-3.5 pt-3 text-left sm:px-7 sm:pb-5 sm:pt-5 lg:max-w-none">
-              <span className="corner" aria-hidden />
-              <span className="corner" aria-hidden />
-              <span className="corner" aria-hidden />
-              <span className="corner" aria-hidden />
-              <span className="slogan-sheen" aria-hidden />
-              <span className="spark" style={{ left: "2.5%", bottom: "30%" }} aria-hidden />
-              <span className="spark alt" style={{ left: "30%", top: "21%" }} aria-hidden />
-              <span className="spark" style={{ left: "57%", top: "46%", animationDelay: "-1.5s" }} aria-hidden />
+              <span className="corner" aria-hidden="true" />
+              <span className="corner" aria-hidden="true" />
+              <span className="corner" aria-hidden="true" />
+              <span className="corner" aria-hidden="true" />
+              <span className="slogan-sheen" aria-hidden="true" />
 
               <div className="hero-say-head relative mb-1 flex items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[0.13em] sm:mb-2.5 sm:text-[10px] sm:tracking-[0.2em]">
                 <span className="hero-say-kicker">
                   Aegis says
-                  <span className="hero-say-wave" aria-hidden>
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <span key={i} style={{ animationDelay: `${i * -0.16}s` }} />
-                    ))}
-                  </span>
                 </span>
                 <span className="hero-say-meta">
-                  <GraduationCap className="size-3" aria-hidden /> No GitHub needed
+                  <GraduationCap className="size-3" aria-hidden="true" /> No GitHub needed
                 </span>
               </div>
 
@@ -143,28 +122,27 @@ function Hero({ repoCount }: { repoCount: number }) {
                 <div className="hero-say-copy">
                   <h1 className="hero-title relative font-display uppercase">
                     <span className="sr-only">Hunt your repo. </span>
-                    <span aria-hidden>
+                    <span aria-hidden="true">
                       <span className="hero-line block">
-                        <Letters text="HUNT" base={0.12} />
+                        <Letters text="HUNT" base={0.08} />
                       </span>
                       <span className="hero-line block">
-                        <Letters text="YOUR" base={0.36} />{" "}
-                        <span className="word hero-repo text-hero-grad font-serif font-normal normal-case italic" style={{ animationDelay: "0.72s" }}>
+                        <Letters text="YOUR" base={0.26} />{" "}
+                        <span className="word hero-repo text-hero-grad font-serif font-normal normal-case italic" style={{ animationDelay: "0.48s" }}>
                           Repo
                         </span>
                       </span>
                     </span>
                   </h1>
 
-                  <svg className="hero-swoosh" viewBox="0 0 340 16" fill="none" preserveAspectRatio="none" aria-hidden>
-                    <path d="M3 10.5C84 3.5 216 2.5 337 7.5" pathLength={1} stroke="var(--hero-accent)" strokeWidth="3.4" strokeLinecap="round" />
-                    <path d="M12 14C96 8.5 228 8 328 12" pathLength={1} stroke="var(--hero-accent-2)" strokeWidth="1.6" strokeLinecap="round" opacity=".55" />
+                  <svg className="hero-swoosh" viewBox="0 0 340 16" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M3 10.5C84 3.5 216 2.5 337 7.5" pathLength={1} stroke="var(--hero-accent)" strokeWidth="3.2" strokeLinecap="round" />
+                    <path d="M12 14C96 8.5 228 8 328 12" pathLength={1} stroke="var(--hero-accent-2)" strokeWidth="1.5" strokeLinecap="round" opacity=".55" />
                   </svg>
                 </div>
 
-                {/* Aegis paces on its own bounded dashed runway inside the card,
-                    speaking left toward the slogan with voice arcs. */}
-                <div className="hero-say-bot" aria-hidden>
+                {/* Aegis stands poised inside the card and waves smoothly. */}
+                <div className="hero-say-bot" aria-hidden="true">
                   <ScoutPatrol />
                 </div>
               </div>
@@ -179,13 +157,13 @@ function Hero({ repoCount }: { repoCount: number }) {
             </div>
 
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5 sm:mt-5 sm:gap-3">
-              <Link href="/explore" data-magnetic className="btn-primary press group inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold min-[400px]:px-4 sm:px-6">
-                <span className="flex items-center gap-2">
+              <Link href="/explore" data-magnetic className="btn-primary press touch-manipulation group inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold min-[390px]:h-11 min-[390px]:gap-2 min-[390px]:px-3.5 min-[390px]:text-sm min-[400px]:px-4 sm:px-6">
+                <span className="flex items-center gap-1.5 min-[390px]:gap-2">
                   Explore the index
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5 min-[390px]:size-4" aria-hidden="true" />
                 </span>
               </Link>
-              <Link href="#categories" className="btn-ghost press inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium min-[400px]:px-4 sm:px-6">
+              <Link href="#categories" className="btn-ghost press touch-manipulation inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium min-[390px]:h-11 min-[390px]:gap-2 min-[390px]:px-3.5 min-[390px]:text-sm min-[400px]:px-4 sm:px-6">
                 <span>Browse categories</span>
               </Link>
               <FreshnessBadge />
@@ -195,13 +173,13 @@ function Hero({ repoCount }: { repoCount: number }) {
           {/* RIGHT (desktop) / FIRST (phone & tablet): the spinning GitHub coin in its orbit */}
           <div className="hero-visual relative order-first min-w-0 lg:order-none">
             <div className="hero-scene w-full max-w-[22rem] sm:max-w-[24rem] lg:max-w-none">
-              <div className="hero-orbit" aria-hidden />
+              <div className="hero-orbit" aria-hidden="true" />
 
               <div className="hero-coin">
                 <div className="coin-float relative">
-                  <span className="coin-aura" aria-hidden />
-                  <div className="ring-carousel" aria-hidden>
-                    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                  <span className="coin-aura" aria-hidden="true" />
+                  <div className="ring-carousel" aria-hidden="true">
+                    {RING_INDICES.map((i) => (
                       <span
                         key={i}
                         className="ring-dot"
@@ -215,24 +193,24 @@ function Hero({ repoCount }: { repoCount: number }) {
                   </div>
                   <div className="coin">
                     <div className="coin-face front">
-                      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+                      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                         <path d={GITHUB_PATH} />
                       </svg>
                     </div>
                     <div className="coin-face back">
-                      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+                      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                         <path d={GITHUB_PATH} />
                       </svg>
                     </div>
                   </div>
                 </div>
-                <div className="coin-shadow mx-auto mt-2 w-[48%]" aria-hidden />
+                <div className="coin-shadow mx-auto mt-2 w-[48%]" aria-hidden="true" />
                 <span className="float-chip hidden lg:inline-flex" style={{ left: "-46%", top: "6%" }}>
-                  <span className="size-1.5 rounded-full" style={{ background: "var(--hero-accent)" }} aria-hidden />
+                  <span className="size-1.5 rounded-full" style={{ background: "var(--hero-accent)" }} aria-hidden="true" />
                   Ranked live
                 </span>
                 <span className="float-chip hidden lg:inline-flex" style={{ right: "-34%", bottom: "14%", animationDelay: "-3.5s" }}>
-                  <span className="size-1.5 rounded-full" style={{ background: "var(--hero-accent-2)" }} aria-hidden />
+                  <span className="size-1.5 rounded-full" style={{ background: "var(--hero-accent-2)" }} aria-hidden="true" />
                   Sorted for you
                 </span>
               </div>
@@ -289,29 +267,22 @@ const CAT_TIPS: Record<string, string> = {
 };
 
 function CategoryBoxes({ counts }: { counts: Record<string, number> }) {
-  const groups = categoriesByGroup();
-  const offsets: number[] = [];
-  groups.reduce((acc, g) => {
-    offsets.push(acc);
-    return acc + g.categories.length;
-  }, 0);
-
   return (
     <div className="space-y-7">
-      {groups.map(({ group, categories }, gi) => {
+      {GROUPS.map(({ group, categories }, gi) => {
         const groupTotal = categories.reduce((n, c) => n + (counts[c.slug] ?? 0), 0);
         return (
           <div key={group}>
             <div className="mb-3 flex flex-wrap items-baseline gap-x-3 border-t border-line pt-4">
               <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-fg">{group}</h3>
-              <span className="font-mono text-[10px] text-muted">
-                {categories.length} categories · {groupTotal.toLocaleString()} repos
+              <span className="font-mono text-[10px] tabular-nums text-muted">
+                {categories.length} categories · {INT_FMT.format(groupTotal)} repos
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-reveal-group>
+            <div className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4" data-reveal-group>
               {categories.map((c, ci) => {
                 const n = counts[c.slug] ?? 0;
-                const num = String((offsets[gi] ?? 0) + ci + 1).padStart(2, "0");
+                const num = String((GROUP_OFFSETS[gi] ?? 0) + ci + 1).padStart(2, "0");
                 return (
                   <Link
                     key={c.slug}
@@ -319,31 +290,31 @@ function CategoryBoxes({ counts }: { counts: Record<string, number> }) {
                     prefetch={false}
                     data-empty={n === 0 || undefined}
                     style={{ ["--card-accent" as string]: c.accent }}
-                    className="cat-box group flex items-center gap-3 p-4"
+                    className="cat-box cv-grid-card touch-manipulation group flex min-w-0 items-center gap-3 p-3.5 sm:p-4"
                   >
-                    <span className="cat-art" aria-hidden />
-                    <span className="cat-num font-display" style={{ color: c.accent }} aria-hidden>
+                    <span className="cat-art" aria-hidden="true" />
+                    <span className="cat-num font-display tabular-nums" style={{ color: c.accent }} aria-hidden="true">
                       {num}
                     </span>
-                    <span className="cat-mascot" aria-hidden>
+                    <span className="cat-mascot hidden sm:block" aria-hidden="true">
                       <div className="mascot-bob">
                         <MiniBot />
                       </div>
                       <span className="cat-bubble">{CAT_TIPS[c.slug] ?? `${c.name} repos inside!`}</span>
                     </span>
                     <span
-                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"
+                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:size-11"
                       style={{
-                        borderColor: `color-mix(in srgb, ${c.accent} 50%, var(--line))`,
-                        background: `color-mix(in srgb, ${c.accent} 16%, var(--surface))`,
+                        borderColor: `color-mix(in srgb, ${c.accent} 45%, var(--line))`,
+                        background: `color-mix(in srgb, ${c.accent} 14%, var(--surface))`,
                       }}
                     >
                       <CategoryIcon slug={c.slug} className="size-[18px]" />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em]">{c.name}</span>
+                    <span className="min-w-0 flex-1 sm:pr-6">
+                      <span className="block truncate text-[14px] font-bold leading-tight tracking-[-0.01em] sm:text-[15px]">{c.name}</span>
                       <span className="mt-0.5 block font-mono text-[10px] tabular-nums text-muted">
-                        {n > 0 ? `${n} repos` : "awaiting run"}
+                        {n > 0 ? `${INT_FMT.format(n)} repos` : "awaiting run"}
                       </span>
                     </span>
                   </Link>
@@ -357,53 +328,75 @@ function CategoryBoxes({ counts }: { counts: Record<string, number> }) {
   );
 }
 
-/* ═══════════════════════ 3. Start here + closing ═══════════════════════ */
+/* ═══════════════════════ 3. Beginner picks (streamed) ══════════════════ */
+
+async function BeginnerPicks({ promise }: { promise: Promise<RepoPage | null> }) {
+  const beginner = await promise;
+  if (!beginner) {
+    return (
+      <EmptyState icon={<GraduationCap className="size-5" aria-hidden="true" />} title="Could not load beginner-friendly picks">
+        Refresh the page or browse all beginner-friendly repositories in Explore.
+      </EmptyState>
+    );
+  }
+  if (beginner.items.length === 0) {
+    return (
+      <EmptyState icon={<GraduationCap className="size-5" aria-hidden="true" />} title="No README analysis yet">
+        Beginner-friendly labels need README data. Run <code className="font-mono" translate="no">npm run readmes</code> to analyse the top repositories.
+      </EmptyState>
+    );
+  }
+  return <RepoGrid repos={beginner.items} />;
+}
+
+/* ═══════════════════════ 4. Start here + closing ═══════════════════════ */
+
+const START_HERE_STEPS = [
+  {
+    icon: <MousePointerClick className="size-5" aria-hidden="true" />,
+    title: "Pick what you are building",
+    body: "Every category explains in one line what it is for, so you never have to guess a search term.",
+    href: "#categories",
+    link: "Browse all categories",
+    accent: "var(--brand)",
+  },
+  {
+    icon: <ShieldCheck className="size-5" aria-hidden="true" />,
+    title: "Check the facts",
+    body: "Each repository page shows the licence, the last code push and honest warnings. No licence means no permission to reuse.",
+    href: "/about",
+    link: "How checks work",
+    accent: "var(--brand-2)",
+  },
+  {
+    icon: <Bookmark className="size-5" aria-hidden="true" />,
+    title: "Save it and build",
+    body: "Bookmark what matters, download the source ZIP from GitHub, and read the README before you run anything.",
+    href: "/bookmarks",
+    link: "Your bookmarks",
+    accent: "var(--fg)",
+  },
+] as const;
 
 function StartHere() {
-  const steps = [
-    {
-      icon: <MousePointerClick className="size-5" aria-hidden />,
-      title: "Pick what you are building",
-      body: "Every category explains in one line what it is for, so you never have to guess a search term.",
-      href: "#categories",
-      link: "Browse all categories",
-      accent: "var(--brand)",
-    },
-    {
-      icon: <ShieldCheck className="size-5" aria-hidden />,
-      title: "Check the facts",
-      body: "Each repository page shows the licence, the last code push and honest warnings. No licence means no permission to reuse.",
-      href: "/about",
-      link: "How checks work",
-      accent: "var(--brand-2)",
-    },
-    {
-      icon: <Bookmark className="size-5" aria-hidden />,
-      title: "Save it and build",
-      body: "Bookmark what matters, download the source ZIP from GitHub, and read the README before you run anything.",
-      href: "/bookmarks",
-      link: "Your bookmarks",
-      accent: "var(--fg)",
-    },
-  ];
   return (
     <div className="space-y-4">
       <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-8">
-        <div className="bg-dots pointer-events-none absolute inset-0 opacity-70" aria-hidden />
+        <div className="bg-dots pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
         <div className="relative flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+          <div className="min-w-0">
             <Eyebrow>New to open source?</Eyebrow>
-            <h2 id="start-here" className="mt-2 text-2xl font-semibold tracking-tight sm:text-[32px]">
+            <h2 id="start-here" className="mt-2 scroll-mt-24 text-2xl font-semibold tracking-tight text-balance sm:text-[32px]">
               Start here in <span className="font-serif font-normal italic text-brand">three steps</span>.
             </h2>
           </div>
-          <p className="max-w-sm text-sm text-muted">
+          <p className="max-w-sm text-sm text-muted text-pretty">
             RepoHunt is written for people who are still learning. Nothing here assumes you already know the jargon.
           </p>
         </div>
         <ol className="stagger relative mt-7 grid gap-3 md:grid-cols-3">
-          {steps.map((s, i) => (
-            <li key={s.title} className="cat-box group flex flex-col gap-3 p-5" style={{ ["--card-accent" as string]: s.accent }}>
+          {START_HERE_STEPS.map((s, i) => (
+            <li key={s.title} className="cat-box cv-grid-card group flex min-w-0 flex-col gap-3 p-5" style={{ ["--card-accent" as string]: s.accent }}>
               <span className="flex items-center justify-between">
                 <span
                   className="inline-flex size-10 items-center justify-center rounded-xl border transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"
@@ -411,40 +404,43 @@ function StartHere() {
                 >
                   {s.icon}
                 </span>
-                <span className="font-mono text-[11px] text-muted">STEP {i + 1}</span>
+                <span className="font-mono text-[11px] tabular-nums text-muted">STEP {i + 1}</span>
               </span>
-              <span className="text-[15px] font-bold tracking-tight">{s.title}</span>
-              <span className="text-xs leading-relaxed text-muted">{s.body}</span>
-              <Link href={s.href} className="mt-auto inline-flex items-center gap-1 text-xs font-semibold underline-sketch">
-                {s.link} <ArrowRight className="size-3 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
+              <span className="text-[15px] font-bold tracking-tight text-balance">{s.title}</span>
+              <span className="text-xs leading-relaxed text-muted text-pretty">{s.body}</span>
+              <Link href={s.href} className="touch-manipulation mt-auto inline-flex items-center gap-1 py-1.5 text-xs font-semibold underline-sketch">
+                {s.link} <ArrowRight className="size-3 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </li>
           ))}
         </ol>
       </div>
 
-      <div className="noise relative overflow-hidden rounded-2xl border border-line bg-fg px-6 py-14 text-center text-bg sm:px-12">
+      <div className="relative overflow-hidden rounded-2xl border border-line bg-fg px-6 py-12 text-center text-bg dark:border-line-strong dark:bg-gradient-to-b dark:from-[#161a22] dark:to-[#0c0e13] dark:text-fg sm:px-12 sm:py-14">
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.14] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,#000,transparent_72%)]"
-          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,#000,transparent_72%)]"
+          aria-hidden="true"
         />
-        <div className="animate-pulse-glow pointer-events-none absolute -left-24 top-0 h-56 w-1/2 rounded-full bg-bg/20 blur-3xl" aria-hidden />
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
+          aria-hidden="true"
+        />
         <h2 className="relative text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
           Stop searching. <span className="font-serif font-normal italic">Start shipping.</span>
         </h2>
-        <p className="relative mx-auto mt-4 max-w-lg text-sm opacity-75 sm:text-base">
+        <p className="relative mx-auto mt-4 max-w-lg text-sm text-bg/80 text-pretty dark:text-fg-2 sm:text-base">
           Filter by language, licence, activity and stars. Save what matters and come back to it any time.
         </p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/explore"
-            className="press group inline-flex h-11 items-center gap-2 rounded-xl bg-bg px-6 text-sm font-semibold text-fg transition-transform hover:-translate-y-0.5"
+            className="press touch-manipulation group inline-flex h-11 items-center gap-2 rounded-xl bg-bg px-6 text-sm font-semibold text-fg transition-transform hover:-translate-y-0.5 dark:bg-gradient-to-b dark:from-[#f4f6fa] dark:to-[#cfd6e2] dark:text-[#090b0f]"
           >
-            Start exploring <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            Start exploring <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </Link>
           <Link
             href="/bookmarks"
-            className="press inline-flex h-11 items-center rounded-xl border border-bg/25 px-6 text-sm font-medium transition-transform hover:-translate-y-0.5 hover:bg-bg/10"
+            className="press touch-manipulation inline-flex h-11 items-center rounded-xl border border-bg/25 px-6 text-sm font-medium transition-transform hover:-translate-y-0.5 hover:bg-bg/10 dark:border-white/20 dark:text-fg dark:hover:bg-white/10"
           >
             Your bookmarks
           </Link>
@@ -457,11 +453,13 @@ function StartHere() {
 /* ══════════════════════════════════ Page ══════════════════════════════════ */
 
 export default async function DashboardPage() {
-  const [freshness, counts, beginner] = await Promise.all([
-    getFreshness(),
-    categoryCounts(),
-    beginnerPicks(6),
-  ]);
+  // Kick off all three queries concurrently so zero waterfalls occur;
+  // beginner picks stream in via Suspense without blocking initial paint.
+  const freshnessPromise = getFreshness();
+  const countsPromise = categoryCounts();
+  const beginnerPromise = beginnerPicks(6).catch(() => null);
+
+  const [freshness, counts] = await Promise.all([freshnessPromise, countsPromise]);
   const empty = freshness.repoCount === 0;
 
   return (
@@ -471,8 +469,8 @@ export default async function DashboardPage() {
 
       {empty ? (
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <EmptyState icon={<DatabaseIcon className="size-5" />} title="No repository data collected yet">
-            Add your GitHub token to <code className="font-mono">.env.local</code> and run <code className="font-mono">npm run collect</code> to fetch repositories from the
+          <EmptyState icon={<DatabaseIcon className="size-5" aria-hidden="true" />} title="No repository data collected yet">
+            Add your GitHub token to <code className="font-mono" translate="no">.env.local</code> and run <code className="font-mono" translate="no">npm run collect</code> to fetch repositories from the
             official GitHub API.
           </EmptyState>
         </div>
@@ -498,18 +496,14 @@ export default async function DashboardPage() {
           <section data-reveal className="mx-auto max-w-7xl px-4 sm:px-6">
             <SectionHeader
               eyebrow="Start here"
-              icon={<GraduationCap className="size-4 text-brand" aria-hidden />}
+              icon={<GraduationCap className="size-4 text-brand" aria-hidden="true" />}
               title="Beginner-friendly picks"
               description="An open-source licence, a README with an installation or getting-started section, a description, and a code push within the last year."
               href="/explore?beginner=1"
             />
-            {beginner.items.length ? (
-              <RepoGrid repos={beginner.items} />
-            ) : (
-              <EmptyState icon={<GraduationCap className="size-5" />} title="No README analysis yet">
-                Beginner-friendly labels need README data. Run <code className="font-mono">npm run readmes</code> to analyse the top repositories.
-              </EmptyState>
-            )}
+            <Suspense fallback={<GridSkeleton count={6} />}>
+              <BeginnerPicks promise={beginnerPromise} />
+            </Suspense>
           </section>
 
           {/* 4 ── guide + closing */}

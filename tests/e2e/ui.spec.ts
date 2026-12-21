@@ -544,20 +544,40 @@ test.describe("theme and motion", () => {
     await page.addInitScript(() => {
       const w = window as unknown as { __oscStarts?: number };
       w.__oscStarts = 0;
-      const Ctor =
-        window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (Ctor) {
-        const orig = Ctor.prototype.createOscillator;
-        Ctor.prototype.createOscillator = function (this: AudioContext) {
-          const osc = orig.call(this);
-          const start = osc.start.bind(osc);
-          osc.start = ((...args: Parameters<OscillatorNode["start"]>) => {
-            w.__oscStarts = (w.__oscStarts ?? 0) + 1;
-            return start(...args);
-          }) as typeof osc.start;
-          return osc;
-        };
+      const param = {
+        setValueAtTime() {},
+        exponentialRampToValueAtTime() {},
+      };
+      const node = () => ({
+        connect() {
+          return this;
+        },
+        start() {
+          w.__oscStarts = (w.__oscStarts ?? 0) + 1;
+        },
+        stop() {},
+        frequency: param,
+        gain: param,
+        type: "sine",
+      });
+      class TestAudioContext {
+        currentTime = 0;
+        state: AudioContextState = "running";
+        destination = node();
+        createOscillator() {
+          return node();
+        }
+        createGain() {
+          return node();
+        }
+        resume() {
+          return Promise.resolve();
+        }
       }
+      Object.defineProperty(window, "AudioContext", {
+        configurable: true,
+        value: TestAudioContext as unknown as typeof AudioContext,
+      });
     });
     // Sound must work even when the OS asks for reduced motion.
     await page.emulateMedia({ reducedMotion: "reduce" });

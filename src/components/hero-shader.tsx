@@ -397,7 +397,6 @@ export function HeroShader() {
           canvas,
           antialias: false,
           alpha: true,
-          powerPreference: "high-performance",
         });
       } catch {
         return;

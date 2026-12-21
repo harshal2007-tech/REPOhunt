@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
+    "screenshots": "node scripts/capture-screenshots.mjs",
     "collect": "tsx scripts/collect.ts",
     "refresh": "tsx scripts/refresh.ts",
     "readmes": "tsx scripts/readmes.ts",

@@ -1456,7 +1456,6 @@ export function AegisWebGL({
           canvas,
           antialias: true,
           alpha: true,
-          powerPreference: "high-performance",
         });
       } catch {
         cbRef.current.onFallback?.();
@@ -1466,7 +1465,20 @@ export function AegisWebGL({
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.15;
-      renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1.75), 2));
+      const pixelRatio = () => {
+        const nav = navigator as Navigator & {
+          deviceMemory?: number;
+          connection?: { saveData?: boolean };
+        };
+        const constrained =
+          window.matchMedia("(max-width: 767px)").matches ||
+          (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 4) ||
+          (nav.deviceMemory !== undefined && nav.deviceMemory <= 4) ||
+          nav.connection?.saveData === true;
+        const cap = constrained ? 1.25 : 1.75;
+        return Math.min(Math.max(window.devicePixelRatio || 1, 1), cap);
+      };
+      renderer.setPixelRatio(pixelRatio());
       renderer.setClearColor(0x000000, 0);
 
       const scene = new THREE.Scene();
@@ -1644,7 +1656,7 @@ export function AegisWebGL({
       const resize = () => {
         const w = Math.max(1, Math.round(canvas.clientWidth));
         const h = Math.max(1, Math.round(canvas.clientHeight));
-        renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1.75), 2));
+        renderer.setPixelRatio(pixelRatio());
         renderer.setSize(w, h, false);
         const aspect = w / h;
         camera.aspect = aspect;

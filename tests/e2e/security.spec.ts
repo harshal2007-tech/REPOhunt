@@ -150,7 +150,8 @@ test.describe("API surface", () => {
   });
 
   test("rate limiting kicks in for a single client", async ({ request }) => {
-    const headers = { "x-forwarded-for": "203.0.113.77" };
+    // Simulate the IP header supplied and sanitized by Vercel's edge.
+    const headers = { "x-vercel-forwarded-for": "203.0.113.77" };
     let limited = 0;
     for (let i = 0; i < 130; i++) {
       const res = await request.get("/api/repos?pageSize=1", { headers });

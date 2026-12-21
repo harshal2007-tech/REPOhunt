@@ -35,8 +35,11 @@ function get(p: Params, key: string): string | undefined {
 
 function parseBoundedInt(raw: string | undefined, fallback: number, max: number): number {
   if (!raw) return fallback;
-  const n = Number.parseInt(raw, 10);
-  if (!Number.isFinite(n) || n <= 0) return fallback;
+  // Strict positive integer only: reject junk suffixes ("5abc") and signs.
+  const trimmed = raw.trim();
+  if (!/^\d{1,16}$/.test(trimmed)) return fallback;
+  const n = Number(trimmed);
+  if (!Number.isSafeInteger(n) || n <= 0) return fallback;
   return n > max ? max : n;
 }
 
@@ -109,6 +112,8 @@ export function queryToParams(q: RepoQuery): Record<string, string | undefined> 
     sort: q.trend === "week" && !q.sort ? "trending" : q.sort,
     trend: q.trend && q.trend !== "week" ? q.trend : undefined,
     view: q.view,
+    pageSize: q.pageSize && q.pageSize !== 24 ? String(q.pageSize) : undefined,
+    ids: q.ids?.length ? q.ids.join(",") : undefined,
     beginner: q.beginnerOnly ? "1" : undefined,
   };
 }

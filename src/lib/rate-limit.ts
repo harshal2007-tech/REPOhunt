@@ -1,6 +1,6 @@
 /**
- * Bounded in-memory fixed-window rate limiter for the local API routes, so a runaway
- * or distributed client cannot hammer the database or grow memory unboundedly.
+ * Bounded, best-effort per-process fixed-window limiter for the read-only API.
+ * It limits bursts handled by one process; serverless instances do not share state.
  */
 
 interface Bucket {
@@ -9,6 +9,7 @@ interface Bucket {
 }
 
 const MAX_BUCKETS = 4096;
+const OVERFLOW_KEY = "\u0000overflow";
 const PRUNE_INTERVAL_MS = 30_000;
 const MIN_OVERFLOW_PRUNE_MS = 1_000;
 const MAX_KEY_LEN = 64;
@@ -29,7 +30,15 @@ export function rateLimit(key: string, limit = 120, windowMs = 60_000): { ok: bo
     pruneExpired(now);
   }
 
-  const b = buckets.get(key);
+  let bucketKey = key;
+  if (!buckets.has(key) && key !== OVERFLOW_KEY && buckets.size >= MAX_BUCKETS - 1) {
+    if (now - lastPrunedAt >= MIN_OVERFLOW_PRUNE_MS) pruneExpired(now);
+    // Reserve one bounded bucket for new keys instead of evicting an active
+    // visitor's bucket when a burst contains many unique addresses.
+    if (buckets.size >= MAX_BUCKETS - 1) bucketKey = OVERFLOW_KEY;
+  }
+
+  const b = buckets.get(bucketKey);
   if (b && b.resetAt > now) {
     b.count++;
     return b.count > limit
@@ -39,27 +48,17 @@ export function rateLimit(key: string, limit = 120, windowMs = 60_000): { ok: bo
 
   if (b) {
     // Re-insert expired key at the tail so Map iteration order tracks recency.
-    buckets.delete(key);
-  } else if (buckets.size >= MAX_BUCKETS) {
-    if (now - lastPrunedAt >= MIN_OVERFLOW_PRUNE_MS) pruneExpired(now);
-    if (buckets.size >= MAX_BUCKETS) {
-      const oldest = buckets.keys().next().value;
-      if (oldest !== undefined) buckets.delete(oldest);
-    }
+    buckets.delete(bucketKey);
   }
 
-  buckets.set(key, { count: 1, resetAt: now + windowMs });
+  buckets.set(bucketKey, { count: 1, resetAt: now + windowMs });
   return { ok: true, retryAfter: 0 };
 }
 
 export function clientKey(req: Request): string {
-  const xff = req.headers.get("x-forwarded-for");
-  if (xff) {
-    const comma = xff.indexOf(",");
-    const first = (comma === -1 ? xff : xff.slice(0, comma)).trim();
-    if (first) return first.length > MAX_KEY_LEN ? first.slice(0, MAX_KEY_LEN) : first;
-  }
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp.length > MAX_KEY_LEN ? realIp.slice(0, MAX_KEY_LEN) : realIp;
-  return "local";
+  // Vercel supplies and sanitizes this header at its edge. Do not trust
+  // x-real-ip or x-forwarded-for here: clients can set those on direct origins.
+  const first = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (!first) return "local";
+  return first.length > MAX_KEY_LEN ? first.slice(0, MAX_KEY_LEN) : first;
 }

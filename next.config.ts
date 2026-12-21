@@ -16,27 +16,42 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
+const staticAssetCache = [
+  { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=604800" },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  compress: true,
   experimental: {
-    optimizePackageImports: ["lucide-react", "three", "gsap"],
+    optimizePackageImports: ["lucide-react"],
   },
-  serverExternalPackages: [],
   // The catalogue SQLite file is read at runtime (src/lib/db/client.ts). Trace it
-  // into every serverless function so the deployed site has the repo data.
+  // into every serverless function (including nested dynamic routes) so the
+  // deployed site always has the repository data.
   outputFileTracingIncludes: {
-    "/*": ["./data/repohunt.db"],
+    "/**": ["./data/repohunt.db"],
   },
   // Keep the dev badge out of the way of the mobile dock (bottom-left).
   devIndicators: { position: "bottom-right" },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "avatars.githubusercontent.com", pathname: "/**" }],
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 604800,
+    deviceSizes: [360, 640, 828, 1080, 1200, 1920],
+    imageSizes: [48, 56, 64, 96, 128, 256],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/icon.svg", headers: staticAssetCache },
+      { source: "/favicon.ico", headers: staticAssetCache },
+      { source: "/icon-192.png", headers: staticAssetCache },
+      { source: "/icon-512.png", headers: staticAssetCache },
+      { source: "/apple-touch-icon.png", headers: staticAssetCache },
+      { source: "/og.jpg", headers: staticAssetCache },
+      { source: "/twitter.jpg", headers: staticAssetCache },
+    ];
   },
 };
 

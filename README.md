@@ -60,6 +60,7 @@ possible anonymously). Add a token and the full sweep takes about 10 minutes.
 | `npm run test:e2e` | Browser tests (Playwright) — UI and security. |
 | `npm run typecheck` | TypeScript, no emit. |
 | `npm run security:secrets` | Fail if a tracked file looks like it contains a credential. |
+| `npm run screenshots` | Refresh the four README screenshots from a running local site at `http://localhost:3000` (override with `SCREENSHOT_BASE_URL`). |
 
 ---
 
@@ -267,7 +268,7 @@ picks, and the Start-here guide.
   `data:` and open-redirect style URLs cannot be rendered.
 - Query parameters are validated and clamped before they reach SQL, and every
   query uses bound parameters. `pageSize` is capped at 60, pages at 500.
-- `/api/*` routes are read-only and rate limited per client.
+- `/api/*` routes are read-only and use a bounded per-process rate limiter. Vercel supplies the client IP; counters are not shared across serverless instances, so this is burst control rather than a distributed firewall.
 - Downloads are GitHub's official source archives; nothing is executed.
 
 The Playwright security suite asserts all of the above against a running server,
